@@ -214,6 +214,14 @@ Sadalsuud|21 31.6|-05 34|2.91|Aqr
 Sadalmelik|22 05.8|-00 19|2.96|Aqr
 Mira|02 19.3|-02 59|3.5|Cet
 Alcyone|03 47.0|24 06|2.87|Tau
+α Lac|22 31.3|50 17|3.76|Lac
+β Lac|22 23.6|52 14|4.42|Lac
+1 Lac|22 16.0|37 45|4.14|Lac
+2 Lac|22 21.0|46 32|4.55|Lac
+4 Lac|22 24.5|49 29|4.55|Lac
+5 Lac|22 29.5|47 42|4.34|Lac
+6 Lac|22 30.5|43 07|4.52|Lac
+11 Lac|22 40.5|44 17|4.50|Lac
 `.trim().split('\n');
 
   function parseHM(s) { const [h, m] = s.split(' ').map(Number); return (h + m / 60) * 15; }
@@ -259,7 +267,8 @@ Alcyone|03 47.0|24 06|2.87|Tau
     ['sagitario', 'Sagitario', 'Sgr', [['Alnasl', 'Kaus Australis', 'Ascella', 'τ Sgr', 'Nunki', 'φ Sgr', 'Kaus Borealis', 'Kaus Media', 'Alnasl']]],
     ['capricornio', 'Capricornio', 'Cap', [['Algedi', 'Dabih', 'ψ Cap', 'ω Cap', 'ζ Cap', 'Nashira', 'Deneb Algedi', 'ι Cap', 'θ Cap', 'Algedi']]],
     ['libra', 'Libra', 'Lib', [['Zubenelgenubi', 'Zubeneschamali', 'γ Lib', 'σ Lib', 'Zubenelgenubi']]],
-    ['triangulo-austral', 'Triángulo Austral', 'TrA', [['Atria', 'β TrA', 'γ TrA', 'Atria']]]
+    ['triangulo-austral', 'Triángulo Austral', 'TrA', [['Atria', 'β TrA', 'γ TrA', 'Atria']]],
+    ['lagarto', 'Lagarto', 'Lac', [['1 Lac', '2 Lac', '4 Lac', 'β Lac', 'α Lac', '5 Lac', '6 Lac'], ['4 Lac', 'α Lac']]]
   ];
   G.cons = CONS.map(c => {
     const lines = c[3].map(pl => pl.map(n => G.starByName[n]));
@@ -311,6 +320,7 @@ Doble Cúmulo de Perseo|02 20.0|57 08|4.0|cluster|NGC 869/884
     { id: 'nebulosa', name: 'Nebulosas', icon: '☁' },
     { id: 'cumulo', name: 'Cúmulos y sistemas', icon: '⁂' },
     { id: 'agujero', name: 'Agujeros negros', icon: '●' },
+    { id: 'exoplaneta', name: 'Exoplanetas', icon: '◍' },
     { id: 'objeto', name: 'Otros objetos', icon: '❂' }
   ];
 

@@ -133,6 +133,7 @@ window.G = window.G || {};
   G.messierCount = 110;
   G.messierSub = {};
   TXT.forEach(line => { const p = line.split('|'); G.messierSub[+p[0]] = T[p[1]] + ' · ' + p[2]; });
+  G.messierType = {}; TXT.forEach(line => { const p = line.split('|'); G.messierType[+p[0]] = p[1]; });
   G.catalogSeeds.forEach(s => { if (s.messier != null && G.messierSub[s.messier]) s.sub = G.messierSub[s.messier]; });
   TXT.forEach(line => {
     const p = line.split('|'), n = +p[0];

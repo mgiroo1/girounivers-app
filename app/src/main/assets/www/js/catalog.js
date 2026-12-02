@@ -2,7 +2,7 @@
 window.G = window.G || {};
 (function (G) {
   const h = G.h;
-  const CAT_COLORS = { planeta: '#ffb86b', satelite: '#c9d4ff', estrella: '#fff0a8', constelacion: '#8fb3ff', cometa: '#9ff0ff', objeto: '#ff9fe0', galaxia: '#c39bff', nebulosa: '#ff8fb8', cumulo: '#ffd98a', agujero: '#9aa4c7' };
+  const CAT_COLORS = { planeta: '#ffb86b', satelite: '#c9d4ff', estrella: '#fff0a8', constelacion: '#8fb3ff', cometa: '#9ff0ff', objeto: '#ff9fe0', galaxia: '#c39bff', nebulosa: '#ff8fb8', cumulo: '#ffd98a', agujero: '#9aa4c7', exoplaneta: '#7fe3c4' };
   G.CAT_COLORS = CAT_COLORS;
   const state = { cat: 'todo', q: '', covers: {}, sort: 'tipo', closed: {}, showNotes: false };
   let grid, chips, countEl, sortEl;

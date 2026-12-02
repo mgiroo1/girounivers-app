@@ -150,19 +150,24 @@ window.G = window.G || {};
     // objetos de cielo profundo
     if (S.layers.dso) {
       for (const o of G.dsos) {
+        o._pp = null;
+        if (o.minor && S.fov >= 70 && !(S.sel && S.sel.o === o)) continue; // los Messier menores solo al acercar
         const a = hor(o.ra, o.dec); o._alt = a.alt; o._az = a.az;
         const p = proj(a.alt, a.az); if (!p) continue;
         if (a.alt < 0 && !S.layers.below) continue;
         if (p.x < -20 || p.y < -20 || p.x > W + 20 || p.y > Hh + 20) continue;
         const al = a.alt < 0 ? 0.3 : 0.85;
-        ctx.strokeStyle = `rgba(255,170,230,${al})`; ctx.fillStyle = `rgba(255,170,230,${al * 0.18})`; ctx.lineWidth = 1.2;
-        const r = Math.max(4, 5 * zf);
+        const bh = o.type === 'bh', rgb = bh ? '150,190,255' : '255,170,230';
+        ctx.strokeStyle = `rgba(${rgb},${al})`; ctx.fillStyle = `rgba(${rgb},${al * 0.18})`; ctx.lineWidth = 1.2;
+        const r = o.minor ? Math.max(3, 3.8 * zf) : Math.max(4, 5 * zf);
         ctx.beginPath();
-        if (o.type === 'galaxy') ctx.ellipse(p.x, p.y, r * 1.5, r * 0.8, -0.5, 0, 6.3);
+        if (bh) ctx.arc(p.x, p.y, r * 1.2, 0, 6.3);
+        else if (o.type === 'galaxy') ctx.ellipse(p.x, p.y, r * 1.5, r * 0.8, -0.5, 0, 6.3);
         else if (o.type === 'nebula') ctx.rect(p.x - r, p.y - r, r * 2, r * 2);
         else if (o.type === 'globular') { ctx.arc(p.x, p.y, r, 0, 6.3); }
         else { ctx.arc(p.x, p.y, r, 0, 6.3); ctx.setLineDash([2, 2]); }
         ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+        if (bh) { ctx.fillStyle = `rgba(${rgb},${al})`; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.5, 0, 6.3); ctx.fill(); }
         if (o.type === 'globular') { ctx.beginPath(); ctx.moveTo(p.x - r, p.y); ctx.lineTo(p.x + r, p.y); ctx.moveTo(p.x, p.y - r); ctx.lineTo(p.x, p.y + r); ctx.stroke(); }
         o._pp = p;
         S.picks.push({ kind: 'dso', o, x: p.x, y: p.y, w: 1.5 });
@@ -185,15 +190,17 @@ window.G = window.G || {};
       const lim = 2.3 + Math.max(0, (95 - S.fov) / 28);
       ctx.font = `${Math.round(10 + zf)}px system-ui, sans-serif`; ctx.textAlign = 'left';
       for (const s of st) {
-        const p = s._pp; if (!p || s.mag > lim || /^[α-ωΑ-Ω]|^[βγδεζηθικλμνξοπρστυφχψω]/.test(s.name)) continue;
+        const p = s._pp; if (!p || s.mag > lim || /^[α-ωΑ-Ω]|^[βγδεζηθικλμνξοπρστυφχψω]|^\d/.test(s.name)) continue;
         if (p.x < 0 || p.y < 0 || p.x > W || p.y > Hh) continue;
         if (s._alt < 0 && !S.layers.below) continue;
         ctx.fillStyle = s._alt < 0 ? 'rgba(200,210,240,0.25)' : 'rgba(215,225,250,0.78)';
         ctx.fillText(s.name, p.x + 6 + zf * 2, p.y - 4);
       }
-      if (S.fov < 50) {
-        ctx.fillStyle = 'rgba(255,170,230,0.8)';
-        for (const o of G.dsos) { const p = o._pp; if (!p || o._alt < 0 || p.x < 0 || p.y < 0 || p.x > W || p.y > Hh) continue; ctx.fillText(o.alias, p.x + 10, p.y - 6); }
+      for (const o of G.dsos) {
+        const p = o._pp; if (!p || o._alt < 0 || p.x < 0 || p.y < 0 || p.x > W || p.y > Hh) continue;
+        if (o.minor ? S.fov >= 35 : (o.type !== 'bh' && S.fov >= 50)) continue;
+        ctx.fillStyle = o.type === 'bh' ? 'rgba(170,205,255,0.9)' : 'rgba(255,170,230,0.8)';
+        ctx.fillText(o.alias, p.x + 10, p.y - 6);
       }
     }
 
@@ -336,7 +343,7 @@ window.G = window.G || {};
       const s = k.o; title = s.name; sub = G.x('Estrella · constelación ', 'Star · constellation ') + s.con; id = s.id;
       lines.push(G.x('Magnitud ', 'Magnitude ') + G.fmtNum(s.mag, 2)); lines.push(fmtAA(s._alt, s._az)); eqGet = () => s;
     } else if (k.kind === 'dso') {
-      const o = k.o; title = G.t(o.name); sub = G.td(({ galaxy: 'Galaxia', nebula: 'Nebulosa', cluster: 'Cúmulo abierto', globular: 'Cúmulo globular' })[o.type]) + ' · ' + o.alias; id = o.id;
+      const o = k.o; title = G.t(o.name); sub = G.td(o.label || ({ galaxy: 'Galaxia', nebula: 'Nebulosa', cluster: 'Cúmulo abierto', globular: 'Cúmulo globular' })[o.type]) + ' · ' + o.alias; id = o.id;
       lines.push(G.x('Magnitud ', 'Magnitude ') + G.fmtNum(o.mag, 1)); lines.push(fmtAA(o._alt, o._az)); eqGet = () => o;
     } else if (k.kind === 'constellation') {
       const c = k.o; title = G.t(c.name); sub = G.x('Constelación · ', 'Constellation · ') + c.abbr; id = c.id;

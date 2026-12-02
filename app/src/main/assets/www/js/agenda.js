@@ -237,6 +237,45 @@ window.G = window.G || {};
     list.replaceChildren(...nodes);
   }
 
+
+  // ---- calendario mensual ----
+  const dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  function openCalendar() {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const cur = { y: today.getFullYear(), m: today.getMonth() }; let sel = dayKey(today);
+    const byDay = {};
+    const rebuild = () => { Object.keys(byDay).forEach(k => delete byDay[k]); all().forEach(e => { (byDay[dayKey(e.t)] = byDay[dayKey(e.t)] || []).push(e); }); };
+    const title = h('b', { class: 'cal-title' }), grid = h('div', { class: 'cal-grid' }), dayList = h('div', { class: 'cal-list' });
+    const wd = [1, 2, 3, 4, 5, 6, 0].map(i => new Date(2024, 0, 7 + i).toLocaleString(G.locale, { weekday: 'narrow' }));
+    function draw() {
+      rebuild();
+      title.textContent = new Date(cur.y, cur.m, 1).toLocaleString(G.locale, { month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase());
+      const first = new Date(cur.y, cur.m, 1), lead = (first.getDay() + 6) % 7, n = new Date(cur.y, cur.m + 1, 0).getDate();
+      const cells = wd.map(w => h('span', { class: 'cal-wd' }, w));
+      for (let i = 0; i < lead; i++) cells.push(h('span', { class: 'cal-empty' }));
+      for (let d = 1; d <= n; d++) {
+        const dt = new Date(cur.y, cur.m, d), k = dayKey(dt), has = byDay[k];
+        cells.push(h('button', { class: 'cal-day' + (has ? ' has' : '') + (k === dayKey(today) ? ' today' : '') + (k === sel ? ' sel' : ''), 'aria-label': dt.toLocaleDateString(G.locale, { day: 'numeric', month: 'long' }) + (has ? ' · ' + has.length : ''), onclick: () => { sel = k; draw(); } }, String(d)));
+      }
+      grid.replaceChildren(...cells);
+      const evs = byDay[sel] || [];
+      const [sy, sm, sd] = sel.split('-').map(Number);
+      const head = new Date(sy, sm - 1, sd).toLocaleDateString(G.locale, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+      dayList.replaceChildren(h('h4', { class: 'month' }, head),
+        ...(evs.length ? evs.map(e => h('button', { class: 'ev t-' + e.type, onclick: () => detail(e) },
+          h('div', { class: 'ev-main' }, h('b', null, ICON[e.type] + ' ' + e.title),
+            h('small', { class: 'muted' }, (e.type === 'luna' || e.type === 'estacion' || e.type === 'planeta' || e.type === 'mio') ? e.t.toLocaleTimeString(G.locale, { hour: '2-digit', minute: '2-digit' }) : G.t('Ver detalle'))))) : [h('div', { class: 'empty' }, G.x('No hay eventos este día.', 'No events on this day.'))]));
+    }
+    const go = d => { cur.m += d; if (cur.m < 0) { cur.m = 11; cur.y--; } if (cur.m > 11) { cur.m = 0; cur.y++; } draw(); };
+    G.modal({
+      title: G.x('Calendario', 'Calendar'), full: true,
+      body: h('div', null,
+        h('div', { class: 'cal-head' }, h('button', { class: 'icon-btn', 'aria-label': 'Mes anterior', onclick: () => go(-1) }, '‹'), title, h('button', { class: 'icon-btn', 'aria-label': 'Mes siguiente', onclick: () => go(1) }, '›')),
+        grid, h('div', { class: 'muted small cal-legend' }, G.x('◯ Los días con círculo tienen eventos. Toca un día para verlos.', '◯ Days with a circle have events. Tap a day to see them.')), dayList)
+    });
+    draw();
+  }
+
   function newEvent() {
     const t = h('input', { type: 'text', placeholder: 'Título (p. ej. Salida a Montsec)' });
     const d = h('input', { type: 'datetime-local', value: G.toLocalInput(new Date(Date.now() + 86400000)) });
@@ -258,7 +297,7 @@ window.G = window.G || {};
       chips = h('div', { class: 'chips' }, TYPES.map(([k, n]) => h('button', { class: 'chip' + (k === 'todo' ? ' on' : ''), onclick: ev => { state.f = k; G.$$('.chip', chips).forEach(x => x.classList.toggle('on', x === ev.currentTarget)); render(); } }, n)));
       list = h('div', { class: 'ev-list' }, h('div', { class: 'empty' }, 'Calculando el cielo…'));
       const fab = h('button', { class: 'fab', 'aria-label': 'Nuevo evento', onclick: newEvent }, '＋');
-      root.append(h('div', { class: 'scroll' }, h('div', { class: 'catalog-top' }, chips, h('div', { class: 'muted small count' }, 'Lluvias de estrellas, fases lunares, oposiciones, conjunciones y posiciones relativas de los próximos 13 meses, calculadas en tu móvil.')), list), fab);
+      root.append(h('div', { class: 'scroll' }, h('div', { class: 'catalog-top' }, chips, h('button', { class: 'btn ghost cal-btn', onclick: openCalendar }, '▦ ' + G.x('Calendario mensual', 'Monthly calendar')), h('div', { class: 'muted small count' }, 'Lluvias de estrellas, fases lunares, oposiciones, conjunciones y posiciones relativas de los próximos 13 meses, calculadas en tu móvil.')), list), fab);
     },
     show() { setTimeout(render, 30); },
     compute, all
