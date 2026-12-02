@@ -271,7 +271,7 @@ window.G = window.G || {};
       title: G.x('Calendario', 'Calendar'), full: true,
       body: h('div', null,
         h('div', { class: 'cal-head' }, h('button', { class: 'icon-btn', 'aria-label': 'Mes anterior', onclick: () => go(-1) }, '‹'), title, h('button', { class: 'icon-btn', 'aria-label': 'Mes siguiente', onclick: () => go(1) }, '›')),
-        grid, h('div', { class: 'muted small cal-legend' }, G.x('◯ Los días con círculo tienen eventos. Toca un día para verlos.', '◯ Days with a circle have events. Tap a day to see them.')), dayList)
+        grid, dayList)
     });
     draw();
   }
@@ -297,7 +297,7 @@ window.G = window.G || {};
       chips = h('div', { class: 'chips' }, TYPES.map(([k, n]) => h('button', { class: 'chip' + (k === 'todo' ? ' on' : ''), onclick: ev => { state.f = k; G.$$('.chip', chips).forEach(x => x.classList.toggle('on', x === ev.currentTarget)); render(); } }, n)));
       list = h('div', { class: 'ev-list' }, h('div', { class: 'empty' }, 'Calculando el cielo…'));
       const fab = h('button', { class: 'fab', 'aria-label': 'Nuevo evento', onclick: newEvent }, '＋');
-      root.append(h('div', { class: 'scroll' }, h('div', { class: 'catalog-top' }, chips, h('button', { class: 'btn ghost cal-btn', onclick: openCalendar }, '▦ ' + G.x('Calendario mensual', 'Monthly calendar')), h('div', { class: 'muted small count' }, 'Lluvias de estrellas, fases lunares, oposiciones, conjunciones y posiciones relativas de los próximos 13 meses, calculadas en tu móvil.')), list), fab);
+      root.append(h('div', { class: 'scroll' }, h('div', { class: 'catalog-top' }, chips, h('button', { class: 'btn ghost cal-btn', onclick: openCalendar }, '▦ ' + G.x('Calendario mensual', 'Monthly calendar')), h('div', { class: 'muted small count' }, 'Lluvias de estrellas, fases lunares, oposiciones, conjunciones y posiciones relativas.')), list), fab);
     },
     show() { setTimeout(render, 30); },
     compute, all

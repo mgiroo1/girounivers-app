@@ -151,7 +151,7 @@ window.G = window.G || {};
     if (S.layers.dso) {
       for (const o of G.dsos) {
         o._pp = null;
-        if (o.minor && S.fov >= 70 && !(S.sel && S.sel.o === o)) continue; // los Messier menores solo al acercar
+        if (o.minor && S.fov >= 50 && !(S.sel && S.sel.o === o)) continue; // los Messier menores solo al acercar
         const a = hor(o.ra, o.dec); o._alt = a.alt; o._az = a.az;
         const p = proj(a.alt, a.az); if (!p) continue;
         if (a.alt < 0 && !S.layers.below) continue;

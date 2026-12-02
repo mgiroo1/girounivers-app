@@ -46,7 +46,7 @@ window.G = window.G || {};
     const byName = (a, b) => nm(a).localeCompare(nm(b), G.lang, { sensitivity: 'base', numeric: true });
     const obs = list.filter(e => e.observed).length;
     countEl.textContent = isM ? G.x(obs + ' de ' + list.length + ' objetos Messier observados', obs + ' of ' + list.length + ' Messier objects observed')
-      : G.x(list.length + ' fichas · ' + G.entries.filter(e => e.observed).length + ' observadas', list.length + ' entries · ' + G.entries.filter(e => e.observed).length + ' observed');
+      : G.x(list.length + ' fichas', list.length + ' entries');
     function card(e) {
       const cov = state.covers[e.id];
       const el = h('button', { class: 'card' + (cov ? ' has-cover' : ''), style: cov ? '' : `background-image:radial-gradient(circle at 70% 25%, ${CAT_COLORS[e.cat]}33, transparent 55%)`, onclick: () => G.openEntry(e.id) },
@@ -72,6 +72,8 @@ window.G = window.G || {};
       const names = [...new Set(keyed.map(x => x.c))].sort((a, b) => a === G.SOLAR_NAME ? -1 : b === G.SOLAR_NAME ? 1 : a === G.NOCON_NAME ? 1 : b === G.NOCON_NAME ? -1 : G.t(a).localeCompare(G.t(b), G.lang));
       names.forEach(n => keyed.filter(x => x.c === n).forEach(x => put(n, n, x.e)));
     }
+    // sistema solar: planetas, lunas y resto del sistema solar de más cerca a más lejos del Sol
+    groups.forEach(g => { if (g.key === 'planeta' || g.key === 'satelite' || g.key === G.SOLAR_NAME) g.items.sort(G.solarCmp); });
     const nodes = [];
     groups.forEach(g => {
       const shut = !!g.title && !q && state.closed[mode + g.key];

@@ -7,6 +7,17 @@ window.G = window.G || {};
   C88.split(';').forEach(l => { const p = l.split('|'); const o = { abbr: p[0], es: p[1], la: p[2] }; BY[norm(p[0])] = o; BY[norm(p[1])] = o; BY[norm(p[2])] = o; });
   G.conByName = s => BY[norm(s)] || null;
 
+
+  // orden por defecto del sistema solar: de más cerca a más lejos del Sol (cada luna justo tras su planeta)
+  const SOLAR_ORDER = ['sol', 'mercurio', 'venus', 'tierra', 'luna', 'marte', 'fobos', 'deimos', 'cinturon-asteroides', 'ceres', 'jupiter', 'io', 'europa', 'ganimedes', 'calisto',
+    'saturno', 'encelado', 'titan', 'urano', 'neptuno', 'triton', 'pluto', 'cinturon-kuiper', 'halley', 'voyager-1', 'voyager-2'];
+  G.solarCmp = (a, b) => {
+    const ia = SOLAR_ORDER.indexOf(a.id), ib = SOLAR_ORDER.indexOf(b.id);
+    if (ia >= 0 && ib >= 0) return ia - ib;
+    if (ia >= 0) return -1; if (ib >= 0) return 1;
+    return G.t(a.name).localeCompare(G.t(b.name), G.lang, { sensitivity: 'base', numeric: true });
+  };
+
   const SOLAR = { planeta: 1, satelite: 1, cometa: 1 };
   G.SOLAR_NAME = 'Sistema solar'; G.NOCON_NAME = 'Sin constelación';
   // nombre (es) de la constelación de una ficha
