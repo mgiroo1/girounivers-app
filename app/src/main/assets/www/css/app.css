@@ -326,3 +326,21 @@ select { appearance: none; }
 .cal-day.today { background: rgba(255, 255, 255, .1); font-weight: 600; }
 .cal-day.sel { background: var(--cyan); color: #04101a; font-weight: 600; border-color: var(--cyan); }
 .cal-legend { margin-top: 8px; } .cal-list { display: grid; gap: 8px; margin-top: 4px; }
+
+/* v2.4: Teoría */
+.search-row { display: flex; gap: 8px; align-items: center; } .search-row input { flex: 1; min-width: 0; }
+.theory-btn { flex: none; padding: 9px 13px; font-size: 14px; white-space: nowrap; }
+.theory-list { display: grid; gap: 8px; margin-top: 8px; }
+.tcard { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--text); cursor: pointer; }
+.tcard-txt { flex: 1; display: grid; gap: 3px; } .tcard-txt b { font-weight: 500; font-size: 15px; } .tcard-txt small { font-size: 12.5px; line-height: 1.35; }
+.tcard-fig { color: var(--cyan); font-size: 16px; }
+.theory-detail .lead { color: var(--gold); font-size: 15.5px; line-height: 1.45; margin: 2px 0 12px; }
+.theory-detail .prose { margin: 0 0 12px; line-height: 1.55; }
+.tbox { border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; margin: 10px 0; background: var(--panel); } .tbox small { letter-spacing: .12em; font-size: 11px; color: var(--muted); } .tbox p { margin: 5px 0 0; line-height: 1.5; }
+.tbox.key { border-color: rgba(255, 210, 138, .45); } .tbox.fun { border-color: rgba(134, 201, 255, .4); }
+.tex { margin-top: 14px; } .tex h4 { margin: 0 0 8px; font-weight: 500; color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; } .chips.wrap { flex-wrap: wrap; overflow: visible; }
+.tfig { margin: 4px 0 14px; background: #02030a; border: 1px solid var(--line); border-radius: 16px; padding: 8px 8px 12px; }
+.tfig-svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.tspot .dot { fill: rgba(5, 8, 20, .85); stroke: var(--cyan); stroke-width: 1.5; } .tspot text { fill: #fff; font-size: 10px; font-weight: 700; pointer-events: none; }
+.tspot.on .dot { fill: var(--cyan); } .tspot.on text { fill: #04101a; }
+.tfig-cap { display: grid; gap: 4px; margin: 8px 6px 0; font-size: 14px; line-height: 1.45; min-height: 3.2em; } .tfig-cap b { color: var(--gold); font-weight: 500; }
