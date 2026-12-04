@@ -152,54 +152,58 @@ window.G = window.G || {};
     G.modal({ title: d[0], full: true, body });
   }
 
-  // portadas opcionales de cada sección (foto elegida en G.kv 'theoryCovers' o, si no, la primera subida)
+  // portadas opcionales (foto elegida en G.kv 'theoryCovers' o, si no, la primera subida) para secciones y temas
   let covers = null;
   const loadCovers = async () => { if (!covers) { try { covers = (await G.kv.get('theoryCovers')) || {}; } catch (e) { covers = {}; } } return covers; };
+  const SEC_COLOR = { estrellas: '#ffd28a', agujeros: '#c9ccd8', galaxias: '#a893ff', nebulosas: '#ff8fb8', entender: '#bfe6ff', curiosidades: '#7fe3a0' };
+  const secOf = id => G.THEORY_SECS.find(x => x[0] === id);
 
-  function topicRow(t) {
-    return h('button', { class: 'tcard', onclick: () => detail(t) },
-      h('div', { class: 'tcard-txt' }, h('b', null, lg(t)[0]), h('small', { class: 'muted' }, lg(t)[1])),
-      t.fig ? h('span', { class: 'tcard-fig', title: G.x('Con figura interactiva', 'With interactive figure') }, '◈') : null);
+  // tarjeta con símbolo, título y, junto al título, el botón de portada
+  function tcard(o, all, redraw) {
+    const mine = all.filter(p => p.owner === 't:' + o.key).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const cov = (covers[o.key] != null && mine.find(p => p.id === covers[o.key])) || mine[0] || null;
+    const black = o.sec === 'agujeros';
+    const el = h('div', { class: 'card tsec' + (cov ? ' has-cover' : '') + (black ? ' black' : ''), role: 'button', tabindex: '0', onclick: o.open,
+      style: cov ? '' : `background-image:radial-gradient(circle at 70% 25%, ${SEC_COLOR[o.sec]}${black ? '22' : '33'}, transparent 55%)` },
+    h('span', { class: 'glyph', style: 'color:' + SEC_COLOR[o.sec] }, o.glyph),
+    h('div', { class: 'card-txt' },
+      h('div', { class: 'tsec-row' }, h('b', null, o.title),
+        h('button', { class: 'tsec-cover', 'aria-label': G.x('Portada', 'Cover'), title: G.x('Portada', 'Cover'), onclick: ev => { ev.stopPropagation(); coverEditor(o, redraw); } }, '🖼')),
+      o.sub ? h('small', null, o.sub) : null));
+    if (cov) G.photos.dataURL(cov, 'thumb').then(u => { if (u) el.style.backgroundImage = `linear-gradient(180deg,rgba(4,5,12,0) 35%,rgba(4,5,12,.88)), url("${u}")`; }).catch(() => { });
+    return el;
   }
+  const topicCards = async (items, redraw) => {
+    await loadCovers(); let all = []; try { all = await G.photos.all(); } catch (e) { }
+    return items.map(t => tcard({ key: t.id, sec: t.sec, title: lg(t)[0], glyph: t.fig ? '◈' : secOf(t.sec)[3], open: () => detail(t) }, all, redraw));
+  };
   function sectionView(s) {
-    G.modal({ title: s[3] + ' ' + G.x(s[1], s[2]), full: true, body: h('div', { class: 'theory-list' }, G.THEORY.filter(t => t.sec === s[0]).map(topicRow)) });
+    const grid = h('div', { class: 'grid' });
+    const draw = async () => grid.replaceChildren(...await topicCards(G.THEORY.filter(t => t.sec === s[0]), draw));
+    G.modal({ title: s[3] + ' ' + G.x(s[1], s[2]), full: true, body: grid }); draw();
   }
-  function coverEditor(s, done) {
-    const sec = s[0];
+  function coverEditor(o, done) {
     G.modal({
-      title: G.x('Portada: ', 'Cover: ') + G.x(s[1], s[2]), full: true, onClose: done,
+      title: G.x('Portada: ', 'Cover: ') + o.title, full: true, onClose: done,
       body: h('div', null, h('p', { class: 'muted small' }, G.x('Sube una foto y ábrela para marcarla como portada (★). Si no la quieres, elimínala.', 'Upload a photo and open it to set it as the cover (★). If you do not want it, delete it.')),
-        G.gallery('t:' + sec, { emptyText: G.x('Sin portada. Sube una foto.', 'No cover. Upload a photo.'), coverId: () => covers[sec] != null ? covers[sec] : null, onCover: id => { if (id == null) delete covers[sec]; else covers[sec] = id; G.kv.set('theoryCovers', covers); } }))
+        G.gallery('t:' + o.key, { emptyText: G.x('Sin portada. Sube una foto.', 'No cover. Upload a photo.'), coverId: () => covers[o.key] != null ? covers[o.key] : null, onCover: id => { if (id == null) delete covers[o.key]; else covers[o.key] = id; G.kv.set('theoryCovers', covers); } }))
     });
   }
 
   G.openTheory = function () {
-    const st = { q: '' }, grid = h('div', { class: 'grid theory-grid' }), list = h('div', { class: 'theory-list' });
+    const st = { q: '' }, grid = h('div', { class: 'grid theory-grid' });
     const search = h('input', { type: 'search', placeholder: G.x('Buscar en la teoría…', 'Search theory…'), oninput: e => { st.q = norm(e.target.value); draw(); } });
     async function draw() {
       await loadCovers();
       if (st.q) {
-        grid.style.display = 'none'; list.style.display = '';
         const items = G.THEORY.filter(t => norm(lg(t)[0] + ' ' + lg(t)[1] + ' ' + lg(t)[2].join(' ')).includes(st.q));
-        list.replaceChildren(...(items.length ? items.map(topicRow) : [h('div', { class: 'empty' }, G.x('Sin resultados.', 'No results.'))]));
+        grid.replaceChildren(...(items.length ? await topicCards(items, draw) : [h('div', { class: 'empty' }, G.x('Sin resultados.', 'No results.'))]));
         return;
       }
-      list.style.display = 'none'; grid.style.display = '';
       let all = []; try { all = await G.photos.all(); } catch (e) { }
-      const cards = G.THEORY_SECS.map(s => {
-        const mine = all.filter(p => p.owner === 't:' + s[0]).sort((a, b) => new Date(a.date) - new Date(b.date));
-        const cov = (covers[s[0]] != null && mine.find(p => p.id === covers[s[0]])) || mine[0] || null;
-        const n = G.THEORY.filter(t => t.sec === s[0]).length;
-        const el = h('div', { class: 'card tsec' + (cov ? ' has-cover' : ''), role: 'button', tabindex: '0', onclick: () => sectionView(s) },
-          h('span', { class: 'glyph', style: 'color:var(--gold)' }, s[3]),
-          h('button', { class: 'tsec-cover', 'aria-label': G.x('Portada', 'Cover'), title: G.x('Portada', 'Cover'), onclick: ev => { ev.stopPropagation(); coverEditor(s, draw); } }, '🖼'),
-          h('div', { class: 'card-txt' }, h('b', null, G.x(s[1], s[2])), h('small', null, n + ' ' + G.x('temas', 'topics'))));
-        if (cov) G.photos.dataURL(cov, 'thumb').then(u => { if (u) el.style.backgroundImage = `linear-gradient(180deg,rgba(4,5,12,0) 35%,rgba(4,5,12,.88)), url("${u}")`; }).catch(() => { });
-        return el;
-      });
-      grid.replaceChildren(...cards);
+      grid.replaceChildren(...G.THEORY_SECS.map(s => tcard({ key: s[0], sec: s[0], title: G.x(s[1], s[2]), glyph: s[3], sub: G.THEORY.filter(t => t.sec === s[0]).length + ' ' + G.x('temas', 'topics'), open: () => sectionView(s) }, all, draw)));
     }
-    G.modal({ title: G.x('Teoría', 'Theory'), full: true, body: h('div', null, search, grid, list) });
+    G.modal({ title: G.x('Teoría', 'Theory'), full: true, body: h('div', null, search, grid) });
     draw();
   };
 })(window.G);

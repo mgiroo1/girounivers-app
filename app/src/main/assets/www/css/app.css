@@ -349,3 +349,8 @@ select { appearance: none; }
 .theory-grid { margin-top: 10px; } .theory-grid .search-row { display: none; }
 .tsec .glyph { font-size: 38px; } .tsec { cursor: pointer; }
 .tsec-cover { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: rgba(5, 8, 20, .6); color: var(--text); font-size: 15px; padding: 0; cursor: pointer; opacity: .8; }
+
+/* v2.6: tarjetas de Teoría */
+.tsec-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; } .tsec-row b { flex: 1; min-width: 0; }
+.tsec .tsec-cover { position: static; flex: none; width: 28px; height: 28px; font-size: 13px; }
+.card.tsec.black { background-color: #000; border-color: rgba(255, 255, 255, .22); } .card.tsec.black.has-cover { background-color: #000; }

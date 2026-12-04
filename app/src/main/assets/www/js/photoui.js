@@ -143,7 +143,7 @@ window.G = window.G || {};
   function ownerTag(rec) {
     const o = String(rec.owner || '');
     if (o.startsWith('e:')) { const e = G.entries.find(x => x.id === o.slice(2)); if (e) return { icon: G.catIcon ? G.catIcon(e.cat) : '✦', color: (G.CAT_COLORS || {})[e.cat] || '#fff', name: G.t(e.name) }; }
-    if (o.startsWith('t:')) { const t = (G.THEORY_SECS || []).find(x => x[0] === o.slice(2)); if (t) return { icon: t[3], color: '#ffd28a', name: G.x(t[1], t[2]) }; }
+    if (o.startsWith('t:')) { const k = o.slice(2), t = (G.THEORY_SECS || []).find(x => x[0] === k), q = (G.THEORY || []).find(x => x.id === k); if (t) return { icon: t[3], color: '#ffd28a', name: G.x(t[1], t[2]) }; if (q) return { icon: '📖', color: '#ffd28a', name: G.x(q.es[0], q.en[0]) }; }
     if (o.startsWith('c:')) { const c = (G.challenges || []).find(x => x.id === o.slice(2)); if (c) return { icon: '🎯', color: '#ffd28a', name: G.t(c.title) }; }
     return null;
   }
