@@ -105,6 +105,46 @@ window.G = window.G || {};
         [226, 54, 'Rayos de luz', 'La luz se desvía al pasar junto al cúmulo y llega a la Tierra por caminos distintos, a veces más de uno.', 'Light rays', 'Light is deflected as it passes the cluster and reaches Earth by different paths, sometimes more than one.'],
         [160, 38, 'Arcos e imágenes', 'Lo que vemos: la galaxia estirada en arcos o duplicada. Si todo está alineado, forma un anillo de Einstein.', 'Arcs and images', 'What we see: the galaxy stretched into arcs or duplicated. If everything is aligned, it forms an Einstein ring.']]
     }),
+    zonahab: () => ({
+      svg: `<circle cx="30" cy="100" r="330" fill="${C}" fill-opacity=".12"/><circle cx="30" cy="100" r="135" fill="#4fd27a" fill-opacity=".28"/><circle cx="30" cy="100" r="85" fill="#ff5a4a" fill-opacity=".25"/>
+        <circle cx="30" cy="100" r="70" fill="none" stroke="#fff" stroke-opacity=".25" stroke-dasharray="3 4"/><circle cx="30" cy="100" r="110" fill="none" stroke="#fff" stroke-opacity=".25" stroke-dasharray="3 4"/><circle cx="30" cy="100" r="150" fill="none" stroke="#fff" stroke-opacity=".25" stroke-dasharray="3 4"/>
+        <circle cx="30" cy="100" r="24" fill="#ffd27a"/><circle cx="100" cy="100" r="3.5" fill="#e8c27a"/><circle cx="140" cy="100" r="4.5" fill="#5aa8ff"/><circle cx="180" cy="100" r="3" fill="#c8654a"/>`,
+      spots: [[30, 100, 'Estrella', 'La estrella determina la zona: cuanto más luminosa, más lejos queda la zona habitable.', 'Star', 'The star determines the zone: the more luminous it is, the farther out the habitable zone lies.'],
+        [66, 58, 'Demasiado caliente', 'Aquí el agua se evaporaría y el planeta acabaría como Venus.', 'Too hot', 'Here water would evaporate and the planet would end up like Venus.'],
+        [102, 36, 'Zona habitable', 'Franja donde el agua líquida podría existir en la superficie, si hay una atmósfera adecuada.', 'Habitable zone', 'The band where liquid water could exist on the surface, given a suitable atmosphere.'],
+        [140, 100, 'Tierra', 'La Tierra está dentro de la zona habitable del Sol. (Esquema orientativo, no a escala.)', 'Earth', 'Earth lies inside the Sun’s habitable zone. (Schematic, not to scale.)'],
+        [240, 62, 'Demasiado frío', 'Más lejos el agua se congelaría, aunque los océanos bajo el hielo (como en Europa) son otra posibilidad.', 'Too cold', 'Farther out water would freeze, although oceans beneath ice (as on Europa) are another possibility.']]
+    }),
+    transito: () => ({
+      svg: `<circle cx="160" cy="60" r="44" fill="#ffd27a"/><circle cx="178" cy="66" r="12" fill="#06070f"/><path d="M60 66 h84 m-6 -5 l6 5 l-6 5" stroke="${W}" stroke-opacity=".5" fill="none"/>
+        <line x1="24" y1="190" x2="300" y2="190" stroke="${W}" stroke-opacity=".3"/><line x1="24" y1="120" x2="24" y2="190" stroke="${W}" stroke-opacity=".3"/>
+        <path d="M24 140 H140 L152 164 H236 L248 140 H300" fill="none" stroke="${C}" stroke-width="2.4" stroke-linejoin="round"/>`,
+      spots: [[130, 36, 'Estrella', 'Su luz llega a nosotros casi constante, hasta que algo pasa por delante.', 'Star', 'Its light reaches us almost constant, until something passes in front.'],
+        [178, 66, 'Planeta', 'Al pasar por delante tapa una pequeña parte del disco de la estrella: es un «tránsito».', 'Planet', 'Passing in front it covers a small part of the star’s disc: this is a “transit”.'],
+        [194, 154, 'Caída de brillo', 'La luz baja un poco mientras dura el tránsito. De cuánto baja se deduce el tamaño del planeta; si se repite, el periodo.', 'Brightness drop', 'The light dims slightly during the transit. How much it drops gives the planet’s size; if it repeats, its period.'],
+        [64, 130, 'Brillo normal', 'La luz de la estrella cuando el planeta no está delante.', 'Normal brightness', 'The star’s light when the planet is not in front.']]
+    }),
+    bigbang: () => ({
+      svg: `<defs><linearGradient id="bb" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#ffe29a"/><stop offset=".3" stop-color="#ff8a4a"/><stop offset=".5" stop-color="#7a2b3a"/><stop offset=".62" stop-color="#1a1230"/><stop offset=".78" stop-color="#3a3a8a"/><stop offset="1" stop-color="#6aa0ff"/></linearGradient></defs>
+        <rect x="10" y="84" width="300" height="32" rx="6" fill="url(#bb)"/><path d="M14 150 H300 m-6 -4 l6 4 l-6 4" stroke="${W}" stroke-opacity=".5" fill="none"/><text x="160" y="172" fill="${W}" fill-opacity=".6" font-size="10" text-anchor="middle">t →</text>`,
+      spots: [[24, 100, 'Big Bang', 'Hace unos 13 800 millones de años: el universo está caliente y denso, y empieza a expandirse.', 'Big Bang', 'About 13.8 billion years ago: the universe is hot and dense, and starts to expand.'],
+        [74, 100, 'Primeros núcleos', 'A los pocos minutos se forman los primeros núcleos: hidrógeno, helio y algo de litio.', 'First nuclei', 'After a few minutes the first nuclei form: hydrogen, helium and a little lithium.'],
+        [124, 100, 'Luz liberada (380 000 años)', 'Se forman los átomos y la luz queda libre: es el fondo cósmico de microondas que aún recibimos.', 'Light freed (380,000 years)', 'Atoms form and light becomes free: it is the cosmic microwave background we still receive.'],
+        [174, 100, 'Primeras estrellas', 'Tras unas «edades oscuras», unos cientos de millones de años después se encienden las primeras estrellas.', 'First stars', 'After the “dark ages”, a few hundred million years later the first stars light up.'],
+        [230, 100, 'Galaxias', 'Las estrellas se agrupan en galaxias; el telescopio Webb ya ve galaxias de apenas unos cientos de millones de años.', 'Galaxies', 'Stars gather into galaxies; the Webb telescope already sees galaxies only a few hundred million years old.'],
+        [296, 100, 'Hoy', 'El Sol nació hace unos 4 600 millones de años. La escala del dibujo no es proporcional al tiempo.', 'Today', 'The Sun was born about 4.6 billion years ago. The drawing’s scale is not proportional to time.']]
+    }),
+    ondas: () => {
+      let r = '';[40, 72, 108, 146].forEach((k, i) => r += `<circle cx="160" cy="100" r="${k}" fill="none" stroke="${C}" stroke-opacity="${(0.7 - i * 0.14).toFixed(2)}" stroke-width="2"/>`);
+      const pts = []; for (let t = 0; t < 9; t += 0.2) { const rr = 30 - t * 2.4; pts.push((160 + rr * Math.cos(t * 1.6)).toFixed(1) + ',' + (100 + rr * Math.sin(t * 1.6) * 0.8).toFixed(1)); }
+      return {
+        svg: `${r}<polyline points="${pts.join(' ')}" fill="none" stroke="${P}" stroke-opacity=".6" stroke-width="1.5"/><circle cx="136" cy="102" r="12" fill="#000" stroke="#fff" stroke-width="2"/><circle cx="184" cy="98" r="9" fill="#000" stroke="#fff" stroke-width="2"/>`,
+        spots: [[136, 102, 'Agujero negro A', 'Uno de los dos agujeros negros, de decenas de masas solares, que giran uno alrededor del otro.', 'Black hole A', 'One of the two black holes, of tens of solar masses, orbiting each other.'],
+          [184, 98, 'Agujero negro B', 'Su compañero. Al girar, deforman el espacio-tiempo a su alrededor.', 'Black hole B', 'Its companion. As they orbit, they warp spacetime around them.'],
+          [160, 126, 'Espiral', 'Pierden energía en forma de ondas, se acercan cada vez más deprisa y acaban fusionándose en uno solo.', 'Inspiral', 'They lose energy as waves, approach each other ever faster and end up merging into one.'],
+          [268, 100, 'Ondas gravitacionales', 'Ondulaciones del espacio-tiempo que viajan a la velocidad de la luz. Al llegar a la Tierra estiran y comprimen el espacio una fracción minúscula.', 'Gravitational waves', 'Ripples of spacetime travelling at the speed of light. Reaching Earth, they stretch and squeeze space by a tiny fraction.']]
+      };
+    },
     planetaria: () => ({
       svg: `<defs><radialGradient id="pn"><stop offset=".5" stop-color="${P}" stop-opacity=".05"/><stop offset=".78" stop-color="${C}" stop-opacity=".5"/><stop offset=".86" stop-color="${P}" stop-opacity=".85"/><stop offset="1" stop-color="${P}" stop-opacity="0"/></radialGradient>
         <radialGradient id="ph"><stop offset=".6" stop-color="${V}" stop-opacity=".18"/><stop offset="1" stop-color="${V}" stop-opacity="0"/></radialGradient></defs>
@@ -139,7 +179,7 @@ window.G = window.G || {};
   }
 
   // ---------- pantalla ----------
-  function detail(t) {
+  function detail(t, redraw) {
     const d = lg(t), body = h('div', { class: 'theory-detail' });
     body.append(h('p', { class: 'lead' }, d[1]));
     if (t.fig) body.append(figure(t.fig));
@@ -149,13 +189,13 @@ window.G = window.G || {};
     const ex = t.ex.map(id => G.entries.find(e => e.id === id)).filter(Boolean);
     if (ex.length) body.append(h('div', { class: 'tex' }, h('h4', null, G.x('Ejemplos en el catálogo', 'Examples in the catalogue')),
       h('div', { class: 'chips wrap' }, ex.map(e => h('button', { class: 'chip', onclick: () => G.openEntry(e.id) }, e.name)))));
-    G.modal({ title: d[0], full: true, body });
+    const m = G.modal({ title: d[0], full: true, body, onClose: redraw }); coverBtn(m, { key: t.id, title: d[0] });
   }
 
   // portadas opcionales (foto elegida en G.kv 'theoryCovers' o, si no, la primera subida) para secciones y temas
   let covers = null;
   const loadCovers = async () => { if (!covers) { try { covers = (await G.kv.get('theoryCovers')) || {}; } catch (e) { covers = {}; } } return covers; };
-  const SEC_COLOR = { estrellas: '#ffd28a', agujeros: '#c9ccd8', galaxias: '#a893ff', nebulosas: '#ff8fb8', entender: '#bfe6ff', curiosidades: '#7fe3a0' };
+  const SEC_COLOR = { estrellas: '#ffd28a', agujeros: '#c9ccd8', galaxias: '#a893ff', nebulosas: '#ff8fb8', planetas: '#ffb86b', cosmologia: '#7aa2ff', fenomenos: '#ff7b8b', entender: '#bfe6ff', curiosidades: '#7fe3a0' };
   const secOf = id => G.THEORY_SECS.find(x => x[0] === id);
 
   // tarjeta con símbolo, título y, junto al título, el botón de portada
@@ -167,24 +207,28 @@ window.G = window.G || {};
       style: cov ? '' : `background-image:radial-gradient(circle at 70% 25%, ${SEC_COLOR[o.sec]}${black ? '22' : '33'}, transparent 55%)` },
     h('span', { class: 'glyph', style: 'color:' + SEC_COLOR[o.sec] }, o.glyph),
     h('div', { class: 'card-txt' },
-      h('div', { class: 'tsec-row' }, h('b', null, o.title),
-        h('button', { class: 'tsec-cover', 'aria-label': G.x('Portada', 'Cover'), title: G.x('Portada', 'Cover'), onclick: ev => { ev.stopPropagation(); coverEditor(o, redraw); } }, '🖼')),
+      h('b', null, o.title),
       o.sub ? h('small', null, o.sub) : null));
     if (cov) G.photos.dataURL(cov, 'thumb').then(u => { if (u) el.style.backgroundImage = `linear-gradient(180deg,rgba(4,5,12,0) 35%,rgba(4,5,12,.88)), url("${u}")`; }).catch(() => { });
     return el;
   }
   const topicCards = async (items, redraw) => {
     await loadCovers(); let all = []; try { all = await G.photos.all(); } catch (e) { }
-    return items.map(t => tcard({ key: t.id, sec: t.sec, title: lg(t)[0], glyph: t.fig ? '◈' : secOf(t.sec)[3], open: () => detail(t) }, all, redraw));
+    return items.map(t => tcard({ key: t.id, sec: t.sec, title: lg(t)[0], glyph: t.fig ? '◈' : secOf(t.sec)[3], open: () => detail(t, redraw) }, all, redraw));
   };
-  function sectionView(s) {
+  function sectionView(s, redraw) {
     const grid = h('div', { class: 'grid' });
     const draw = async () => grid.replaceChildren(...await topicCards(G.THEORY.filter(t => t.sec === s[0]), draw));
-    G.modal({ title: s[3] + ' ' + G.x(s[1], s[2]), full: true, body: grid }); draw();
+    const m = G.modal({ title: s[3] + ' ' + G.x(s[1], s[2]), full: true, body: grid, onClose: redraw }); coverBtn(m, { key: s[0], title: G.x(s[1], s[2]) }); draw();
   }
-  function coverEditor(o, done) {
+  // botón de portada en la cabecera, entre el título y la ✕
+  function coverBtn(m, o) {
+    const head = G.$('.modal-head', m.el); if (!head) return;
+    head.insertBefore(h('button', { class: 'icon-btn cover-hd', 'aria-label': G.x('Portada', 'Cover'), title: G.x('Portada de esta tarjeta', 'Cover of this card'), onclick: () => coverEditor(o) }, '🖼'), head.lastElementChild);
+  }
+  function coverEditor(o) {
     G.modal({
-      title: G.x('Portada: ', 'Cover: ') + o.title, full: true, onClose: done,
+      title: G.x('Portada: ', 'Cover: ') + o.title, full: true,
       body: h('div', null, h('p', { class: 'muted small' }, G.x('Sube una foto y ábrela para marcarla como portada (★). Si no la quieres, elimínala.', 'Upload a photo and open it to set it as the cover (★). If you do not want it, delete it.')),
         G.gallery('t:' + o.key, { emptyText: G.x('Sin portada. Sube una foto.', 'No cover. Upload a photo.'), coverId: () => covers[o.key] != null ? covers[o.key] : null, onCover: id => { if (id == null) delete covers[o.key]; else covers[o.key] = id; G.kv.set('theoryCovers', covers); } }))
     });
@@ -201,7 +245,7 @@ window.G = window.G || {};
         return;
       }
       let all = []; try { all = await G.photos.all(); } catch (e) { }
-      grid.replaceChildren(...G.THEORY_SECS.map(s => tcard({ key: s[0], sec: s[0], title: G.x(s[1], s[2]), glyph: s[3], sub: G.THEORY.filter(t => t.sec === s[0]).length + ' ' + G.x('temas', 'topics'), open: () => sectionView(s) }, all, draw)));
+      grid.replaceChildren(...G.THEORY_SECS.map(s => tcard({ key: s[0], sec: s[0], title: G.x(s[1], s[2]), glyph: s[3], sub: G.THEORY.filter(t => t.sec === s[0]).length + ' ' + G.x('temas', 'topics'), open: () => sectionView(s, draw) }, all, draw)));
     }
     G.modal({ title: G.x('Teoría', 'Theory'), full: true, body: h('div', null, search, grid) });
     draw();

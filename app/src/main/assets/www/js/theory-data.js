@@ -2,10 +2,13 @@
 window.G = window.G || {};
 (function (G) {
   G.THEORY_SECS = [
-    ['estrellas', 'Estrellas y sus restos', 'Stars and their remnants', '★'],
+    ['estrellas', 'Estrellas', 'Stars', '★'],
     ['agujeros', 'Agujeros negros', 'Black holes', '●'],
     ['galaxias', 'Galaxias', 'Galaxies', '🌀'],
     ['nebulosas', 'Nebulosas y cúmulos', 'Nebulae and clusters', '✺'],
+    ['planetas', 'Planetas y exoplanetas', 'Planets and exoplanets', '◍'],
+    ['cosmologia', 'Cosmología', 'Cosmology', '∞'],
+    ['fenomenos', 'Fenómenos extremos', 'Extreme phenomena', '⚡'],
     ['entender', 'Para entender el cielo', 'Understanding the sky', '◎'],
     ['curiosidades', 'Curiosidades y gigantes', 'Curiosities and giants', '✦']
   ];
