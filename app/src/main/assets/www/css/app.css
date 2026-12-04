@@ -329,7 +329,7 @@ select { appearance: none; }
 
 /* v2.4: Teoría */
 .search-row { display: flex; gap: 8px; align-items: center; } .search-row input { flex: 1; min-width: 0; }
-.theory-btn { flex: none; padding: 9px 13px; font-size: 14px; white-space: nowrap; }
+.theory-btn { flex: none; padding: 9px 12px; font-size: 14px; white-space: nowrap; }
 .theory-list { display: grid; gap: 8px; margin-top: 8px; }
 .tcard { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--text); cursor: pointer; }
 .tcard-txt { flex: 1; display: grid; gap: 3px; } .tcard-txt b { font-weight: 500; font-size: 15px; } .tcard-txt small { font-size: 12.5px; line-height: 1.35; }
@@ -344,3 +344,8 @@ select { appearance: none; }
 .tspot .dot { fill: rgba(5, 8, 20, .85); stroke: var(--cyan); stroke-width: 1.5; } .tspot text { fill: #fff; font-size: 10px; font-weight: 700; pointer-events: none; }
 .tspot.on .dot { fill: var(--cyan); } .tspot.on text { fill: #04101a; }
 .tfig-cap { display: grid; gap: 4px; margin: 8px 6px 0; font-size: 14px; line-height: 1.45; min-height: 3.2em; } .tfig-cap b { color: var(--gold); font-weight: 500; }
+
+.tfig-cap.empty { display: none; }
+.theory-grid { margin-top: 10px; } .theory-grid .search-row { display: none; }
+.tsec .glyph { font-size: 38px; } .tsec { cursor: pointer; }
+.tsec-cover { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: rgba(5, 8, 20, .6); color: var(--text); font-size: 15px; padding: 0; cursor: pointer; opacity: .8; }

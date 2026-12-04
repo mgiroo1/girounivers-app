@@ -218,7 +218,7 @@ window.G = window.G || {};
         [['tipo', 'Por tipo'], ['az', 'A–Z'], ['con', 'Constelación']].map(([k, n]) => h('button', { class: 'seg' + (k === state.sort ? ' on' : ''), 'data-s': k, onclick: () => { state.sort = k; G.kv.set('catsort', k); G.$$('.seg', sortEl).forEach(x => x.classList.toggle('on', x.dataset.s === k)); renderGrid(); } }, n)));
       grid = h('div', { class: 'grid' });
       const fab = h('button', { class: 'fab', 'aria-label': 'Nueva ficha', onclick: newEntry }, '＋');
-      root.append(h('div', { class: 'scroll' }, h('div', { class: 'catalog-top' }, h('div', { class: 'search-row' }, search, h('button', { class: 'btn ghost theory-btn', onclick: () => G.openTheory() }, '📖 ' + G.x('Teoría', 'Theory'))), chips, sortEl, countEl), grid), fab);
+      root.append(h('div', { class: 'scroll' }, h('div', { class: 'catalog-top' }, h('div', { class: 'search-row' }, search, h('button', { class: 'btn ghost theory-btn', 'aria-label': G.x('Teoría', 'Theory'), title: G.x('Teoría', 'Theory'), onclick: () => G.openTheory() }, '📖')), chips, sortEl, countEl), grid), fab);
       renderGrid();
     },
     refresh: () => renderGrid(),

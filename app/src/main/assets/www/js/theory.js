@@ -122,14 +122,14 @@ window.G = window.G || {};
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 320 200'); svg.setAttribute('class', 'tfig-svg'); svg.setAttribute('role', 'img');
     svg.innerHTML = f.svg;
-    const cap = h('div', { class: 'tfig-cap muted' }, G.x('Toca un número para ver cada parte.', 'Tap a number to see each part.'));
+    const cap = h('div', { class: 'tfig-cap empty' });
     const nodes = f.spots.map((s, i) => {
       const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'tspot'); g.style.cursor = 'pointer';
       g.innerHTML = `<circle class="hit" cx="${s[0]}" cy="${s[1]}" r="15" fill="transparent"/><circle class="dot" cx="${s[0]}" cy="${s[1]}" r="8.5"/><text x="${s[0]}" y="${s[1] + 3.6}" text-anchor="middle">${i + 1}</text>`;
       g.addEventListener('click', () => {
         sel = sel === i ? -1 : i;
         nodes.forEach((n, j) => n.classList.toggle('on', j === sel));
-        if (sel < 0) { cap.className = 'tfig-cap muted'; cap.textContent = G.x('Toca un número para ver cada parte.', 'Tap a number to see each part.'); return; }
+        if (sel < 0) { cap.className = 'tfig-cap empty'; cap.replaceChildren(); return; }
         const en = G.lang === 'en';
         cap.className = 'tfig-cap'; cap.replaceChildren(h('b', null, (i + 1) + '. ' + (en ? s[4] : s[2])), h('span', null, en ? s[5] : s[3]));
       });
@@ -152,24 +152,54 @@ window.G = window.G || {};
     G.modal({ title: d[0], full: true, body });
   }
 
+  // portadas opcionales de cada sección (foto elegida en G.kv 'theoryCovers' o, si no, la primera subida)
+  let covers = null;
+  const loadCovers = async () => { if (!covers) { try { covers = (await G.kv.get('theoryCovers')) || {}; } catch (e) { covers = {}; } } return covers; };
+
+  function topicRow(t) {
+    return h('button', { class: 'tcard', onclick: () => detail(t) },
+      h('div', { class: 'tcard-txt' }, h('b', null, lg(t)[0]), h('small', { class: 'muted' }, lg(t)[1])),
+      t.fig ? h('span', { class: 'tcard-fig', title: G.x('Con figura interactiva', 'With interactive figure') }, '◈') : null);
+  }
+  function sectionView(s) {
+    G.modal({ title: s[3] + ' ' + G.x(s[1], s[2]), full: true, body: h('div', { class: 'theory-list' }, G.THEORY.filter(t => t.sec === s[0]).map(topicRow)) });
+  }
+  function coverEditor(s, done) {
+    const sec = s[0];
+    G.modal({
+      title: G.x('Portada: ', 'Cover: ') + G.x(s[1], s[2]), full: true, onClose: done,
+      body: h('div', null, h('p', { class: 'muted small' }, G.x('Sube una foto y ábrela para marcarla como portada (★). Si no la quieres, elimínala.', 'Upload a photo and open it to set it as the cover (★). If you do not want it, delete it.')),
+        G.gallery('t:' + sec, { emptyText: G.x('Sin portada. Sube una foto.', 'No cover. Upload a photo.'), coverId: () => covers[sec] != null ? covers[sec] : null, onCover: id => { if (id == null) delete covers[sec]; else covers[sec] = id; G.kv.set('theoryCovers', covers); } }))
+    });
+  }
+
   G.openTheory = function () {
-    const st = { q: '', sec: 'todo' }, list = h('div', { class: 'theory-list' });
+    const st = { q: '' }, grid = h('div', { class: 'grid theory-grid' }), list = h('div', { class: 'theory-list' });
     const search = h('input', { type: 'search', placeholder: G.x('Buscar en la teoría…', 'Search theory…'), oninput: e => { st.q = norm(e.target.value); draw(); } });
-    const chips = h('div', { class: 'chips' }, [['todo', 'Todo', 'All']].concat(G.THEORY_SECS).map(s => h('button', { class: 'chip' + (s[0] === 'todo' ? ' on' : ''), 'data-s': s[0], onclick: ev => { st.sec = s[0]; chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === ev.currentTarget)); draw(); } }, G.x(s[1], s[2]))));
-    function draw() {
-      const nodes = [];
-      G.THEORY_SECS.forEach(s => {
-        if (st.sec !== 'todo' && st.sec !== s[0]) return;
-        const items = G.THEORY.filter(t => t.sec === s[0] && (!st.q || norm(lg(t)[0] + ' ' + lg(t)[1] + ' ' + lg(t)[2].join(' ')).includes(st.q)));
-        if (!items.length) return;
-        nodes.push(h('h4', { class: 'month' }, s[3] + ' ' + G.x(s[1], s[2])));
-        items.forEach(t => nodes.push(h('button', { class: 'tcard', onclick: () => detail(t) },
-          h('div', { class: 'tcard-txt' }, h('b', null, lg(t)[0]), h('small', { class: 'muted' }, lg(t)[1])),
-          t.fig ? h('span', { class: 'tcard-fig', title: G.x('Con figura interactiva', 'With interactive figure') }, '◈') : null)));
+    async function draw() {
+      await loadCovers();
+      if (st.q) {
+        grid.style.display = 'none'; list.style.display = '';
+        const items = G.THEORY.filter(t => norm(lg(t)[0] + ' ' + lg(t)[1] + ' ' + lg(t)[2].join(' ')).includes(st.q));
+        list.replaceChildren(...(items.length ? items.map(topicRow) : [h('div', { class: 'empty' }, G.x('Sin resultados.', 'No results.'))]));
+        return;
+      }
+      list.style.display = 'none'; grid.style.display = '';
+      let all = []; try { all = await G.photos.all(); } catch (e) { }
+      const cards = G.THEORY_SECS.map(s => {
+        const mine = all.filter(p => p.owner === 't:' + s[0]).sort((a, b) => new Date(a.date) - new Date(b.date));
+        const cov = (covers[s[0]] != null && mine.find(p => p.id === covers[s[0]])) || mine[0] || null;
+        const n = G.THEORY.filter(t => t.sec === s[0]).length;
+        const el = h('div', { class: 'card tsec' + (cov ? ' has-cover' : ''), role: 'button', tabindex: '0', onclick: () => sectionView(s) },
+          h('span', { class: 'glyph', style: 'color:var(--gold)' }, s[3]),
+          h('button', { class: 'tsec-cover', 'aria-label': G.x('Portada', 'Cover'), title: G.x('Portada', 'Cover'), onclick: ev => { ev.stopPropagation(); coverEditor(s, draw); } }, '🖼'),
+          h('div', { class: 'card-txt' }, h('b', null, G.x(s[1], s[2])), h('small', null, n + ' ' + G.x('temas', 'topics'))));
+        if (cov) G.photos.dataURL(cov, 'thumb').then(u => { if (u) el.style.backgroundImage = `linear-gradient(180deg,rgba(4,5,12,0) 35%,rgba(4,5,12,.88)), url("${u}")`; }).catch(() => { });
+        return el;
       });
-      list.replaceChildren(...(nodes.length ? nodes : [h('div', { class: 'empty' }, G.x('Sin resultados.', 'No results.'))]));
+      grid.replaceChildren(...cards);
     }
-    G.modal({ title: G.x('Teoría', 'Theory'), full: true, body: h('div', null, h('p', { class: 'muted small' }, G.x('Conceptos básicos y curiosidades del universo. Los temas con ◈ tienen una figura interactiva.', 'Basic concepts and curiosities of the universe. Topics marked ◈ have an interactive figure.')), search, chips, list) });
+    G.modal({ title: G.x('Teoría', 'Theory'), full: true, body: h('div', null, search, grid, list) });
     draw();
   };
 })(window.G);
