@@ -13,6 +13,9 @@
 
 A real-time map of the sky for your location, showing stars, constellations and deep-sky objects.
 
+- **Black holes** are marked with their own symbol (a ring with a dot): TON 618, Sagittarius A*, M87*, Cygnus X-1, Gaia BH1, Gaia BH3, NGC 4889 and Holm 15A.
+- The whole **Messier catalogue** is on the map. The lesser Messier objects appear when you zoom in (field of view under 50°); the rest are always visible.
+- Constellation figures include **Lacerta** (the Lizard), with its own catalogue card.
 - **Search** for any object in the catalogue and see where it is.
 - **Layers** let you show or hide constellation lines, names and other elements.
 - **Compass** mode points the map the way you are facing.

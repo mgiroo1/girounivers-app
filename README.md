@@ -1,23 +1,24 @@
 # Girounivers
 
-A personal astronomy app with a dark, minimalist universe look. It brings together a live sky map, an interactive solar system, an editable catalogue with your own photos, photo challenges, a cosmic events agenda, an observing weather forecast and a light pollution map.
+A personal astronomy app with a dark, minimalist universe look. It brings together a live sky map, an interactive solar system, an editable catalogue with your own photos, a built-in theory section with interactive figures, photo challenges, a cosmic events agenda, an observing weather forecast and a light pollution map.
 
 It runs as an Android app (APK) and as a web app you can add to your iPhone home screen. Almost everything works offline, and all your data stays on your device.
 
 ## Screenshots
 
-| Sky map | Solar system | Catalogue card | Map |
+| Sky map | Solar system | Catalogue card | Theory |
 |---|---|---|---|
-| ![Sky](docs/screenshots/sky.jpeg) | ![Solar system](docs/screenshots/solar-system.jpeg) | ![Card](docs/screenshots/card.jpeg) | ![Map](docs/screenshots/map.jpeg) |
+| ![Sky](docs/screenshots/sky.jpeg) | ![Solar system](docs/screenshots/solar-system.jpeg) | ![Card](docs/screenshots/card.jpeg) | ![Theory](docs/screenshots/theory.jpeg) |
 
 ## Features
 
-- [**Sky map**](docs/features/sky-map.md): real-time map of the sky for your location.
+- [**Sky map**](docs/features/sky-map.md): real-time map of the sky for your location, with stars, constellations, Messier objects and black holes.
 - [**Solar system**](docs/features/solar-system.md): interactive model with planets, moons, belts, Ceres, Pluto and the Voyager probes.
-- [**Catalogue**](docs/features/catalogue.md): hundreds of editable cards with your own photos, in a magazine-style layout.
+- [**Catalogue**](docs/features/catalogue.md): over 250 editable cards with your own photos, in a magazine-style layout.
+- [**Theory**](docs/features/theory.md): 56 short explanations of stars, black holes, galaxies, cosmology and more, with interactive figures.
 - [**Photos**](docs/features/photos.md): in-app crop, swipe gallery and photo locations.
 - [**Photo challenges**](docs/features/challenges.md): astrophotography challenges to try.
-- [**Agenda**](docs/features/agenda.md): oppositions, conjunctions, eclipses and more, with Android notifications.
+- [**Agenda**](docs/features/agenda.md): oppositions, conjunctions, eclipses and more, with a monthly calendar and Android notifications.
 - [**Weather**](docs/features/weather.md): a stargazing forecast for each night.
 - [**Map**](docs/features/map.md): light pollution map of Catalonia (Bortle scale) with your photo locations and observing spots.
 - [**Backup and languages**](docs/features/backup.md): full export/import, in Spanish and English.
