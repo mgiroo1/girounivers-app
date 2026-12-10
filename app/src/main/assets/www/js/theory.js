@@ -157,25 +157,73 @@ window.G = window.G || {};
     })
   };
 
+  // zoom (veces) al tocar un número, según la figura
+  const ZOOM = { bigbang: 1.7, tamanos: 1.9, zonahab: 1.9, lente: 1.9, transito: 2, ondas: 2.3, default: 2.3 };
+  const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // estilos de las animaciones (en este archivo para que el parche sea autocontenido)
+  if (!document.getElementById('theory-fx')) {
+    const st = document.createElement('style'); st.id = 'theory-fx';
+    st.textContent = `.tfig { position: relative; overflow: hidden; }
+      .tfig-svg { cursor: default; }
+      .tspot { transition: opacity .35s; } .tspot.dim { opacity: .4; }
+      .tspot .dot { transition: fill .25s; }
+      .tcap-wrap { overflow: hidden; height: 0; transition: height .4s cubic-bezier(.2,.7,.2,1); }
+      .tfig .tfig-cap { min-height: 0; margin: 10px 6px 0; }
+      .tfig-reset { position: absolute; top: 10px; right: 10px; z-index: 2; border: 1px solid var(--line); background: rgba(5, 8, 20, .72); color: var(--text); border-radius: 999px; padding: 5px 11px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .3s; cursor: pointer; }
+      .tfig-reset.show { opacity: 1; pointer-events: auto; }
+      @media (prefers-reduced-motion: reduce) { .tcap-wrap, .tspot, .tspot .dot, .tfig-reset { transition: none; } }`;
+    document.head.appendChild(st);
+  }
+
   function figure(id) {
-    const f = FIGS[id](); let sel = -1;
+    const f = FIGS[id](), zoom = ZOOM[id] || ZOOM.default; let sel = -1;
+    const W0 = 320, H0 = 200, view = { x: 0, y: 0, w: W0, h: H0 }; let raf = 0;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 320 200'); svg.setAttribute('class', 'tfig-svg'); svg.setAttribute('role', 'img');
     svg.innerHTML = f.svg;
-    const cap = h('div', { class: 'tfig-cap empty' });
-    const nodes = f.spots.map((s, i) => {
+    const cap = h('div', { class: 'tfig-cap' }), wrap = h('div', { class: 'tcap-wrap' }, cap);
+    const reset = h('button', { class: 'tfig-reset', type: 'button' }, '⤢ ' + G.x('Ver todo', 'Show all'));
+    const nodes = [];
+    // los números se mantienen del mismo tamaño en pantalla aunque se acerque la imagen
+    const setView = v => {
+      Object.assign(view, v); svg.setAttribute('viewBox', `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${v.h.toFixed(2)}`);
+      const k = v.w / W0;
+      nodes.forEach((g, i) => { const s = f.spots[i]; const [hit, dot, txt] = g.children; hit.setAttribute('r', 15 * k); dot.setAttribute('r', 8.5 * k); dot.style.strokeWidth = 1.5 * k; txt.setAttribute('y', s[1] + 3.6 * k); txt.style.fontSize = 10 * k + 'px'; });
+    };
+    const target = i => { if (i < 0) return { x: 0, y: 0, w: W0, h: H0 }; const w = W0 / zoom, hh = H0 / zoom, s = f.spots[i]; return { x: Math.max(0, Math.min(W0 - w, s[0] - w / 2)), y: Math.max(0, Math.min(H0 - hh, s[1] - hh / 2)), w, h: hh }; };
+    const fly = to => {
+      cancelAnimationFrame(raf);
+      if (reduced()) { setView(to); return; }
+      const from = Object.assign({}, view), t0 = performance.now(), dur = 650;
+      const step = now => { const t = Math.min(1, (now - t0) / dur), e = ease(t); setView({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e }); if (t < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    };
+    // el texto entra con un fundido suave y la caja se abre o cierra con altura animada
+    let swapTimer = 0;
+    const setCaption = i => {
+      clearTimeout(swapTimer);
+      const fill = () => { const s = f.spots[i], en = G.lang === 'en'; cap.replaceChildren(h('b', null, (i + 1) + '. ' + (en ? s[4] : s[2])), h('span', null, en ? s[5] : s[3])); wrap.style.height = cap.offsetHeight + 12 + 'px'; if (!reduced() && cap.animate) cap.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
+      if (i < 0) { if (cap.animate && !reduced()) cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); wrap.style.height = '0px'; return; }
+      const opened = parseFloat(wrap.style.height) > 0;
+      if (opened && cap.animate && !reduced()) { const a = cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' }); swapTimer = setTimeout(() => { a.cancel(); fill(); }, 130); } else fill();
+    };
+    const choose = i => {
+      sel = i;
+      nodes.forEach((n, j) => { n.classList.toggle('on', j === sel); n.classList.toggle('dim', sel >= 0 && j !== sel); });
+      reset.classList.toggle('show', sel >= 0);
+      fly(target(sel)); setCaption(sel);
+    };
+    f.spots.forEach((s, i) => {
       const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'tspot'); g.style.cursor = 'pointer';
       g.innerHTML = `<circle class="hit" cx="${s[0]}" cy="${s[1]}" r="15" fill="transparent"/><circle class="dot" cx="${s[0]}" cy="${s[1]}" r="8.5"/><text x="${s[0]}" y="${s[1] + 3.6}" text-anchor="middle">${i + 1}</text>`;
-      g.addEventListener('click', () => {
-        sel = sel === i ? -1 : i;
-        nodes.forEach((n, j) => n.classList.toggle('on', j === sel));
-        if (sel < 0) { cap.className = 'tfig-cap empty'; cap.replaceChildren(); return; }
-        const en = G.lang === 'en';
-        cap.className = 'tfig-cap'; cap.replaceChildren(h('b', null, (i + 1) + '. ' + (en ? s[4] : s[2])), h('span', null, en ? s[5] : s[3]));
-      });
-      svg.append(g); return g;
+      g.addEventListener('click', ev => { ev.stopPropagation(); choose(sel === i ? -1 : i); });
+      svg.append(g); nodes.push(g);
     });
-    return h('div', { class: 'tfig' }, svg, cap);
+    svg.addEventListener('click', () => { if (sel >= 0) choose(-1); });
+    reset.addEventListener('click', () => choose(-1));
+    return h('div', { class: 'tfig' }, svg, reset, wrap);
   }
 
   // ---------- pantalla ----------
