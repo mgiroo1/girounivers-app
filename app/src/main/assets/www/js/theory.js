@@ -204,13 +204,14 @@ window.G = window.G || {};
     let swapTimer = 0;
     const setCaption = i => {
       clearTimeout(swapTimer);
-      const fill = () => { const s = f.spots[i], en = G.lang === 'en'; cap.replaceChildren(h('b', null, (i + 1) + '. ' + (en ? s[4] : s[2])), h('span', null, en ? s[5] : s[3])); wrap.style.height = cap.offsetHeight + 12 + 'px'; if (!reduced() && cap.animate) cap.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
-      if (i < 0) { if (cap.animate && !reduced()) cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); wrap.style.height = '0px'; return; }
+      const fill = () => { cap.getAnimations().forEach(a => a.cancel()); const s = f.spots[i], en = G.lang === 'en'; cap.replaceChildren(h('b', null, (i + 1) + '. ' + (en ? s[4] : s[2])), h('span', null, en ? s[5] : s[3])); wrap.style.height = cap.offsetHeight + 12 + 'px'; if (!reduced() && cap.animate) cap.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
+      if (i < 0) { wrap.style.height = '0px'; return; }
       const opened = parseFloat(wrap.style.height) > 0;
-      if (opened && cap.animate && !reduced()) { const a = cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' }); swapTimer = setTimeout(() => { a.cancel(); fill(); }, 130); } else fill();
+      if (opened && cap.animate && !reduced()) { cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' }); swapTimer = setTimeout(fill, 130); } else fill();
     };
+    let lastPick = 0;
     const choose = i => {
-      sel = i;
+      sel = i; lastPick = performance.now();
       nodes.forEach((n, j) => { n.classList.toggle('on', j === sel); n.classList.toggle('dim', sel >= 0 && j !== sel); });
       reset.classList.toggle('show', sel >= 0);
       fly(target(sel)); setCaption(sel);
@@ -221,7 +222,7 @@ window.G = window.G || {};
       g.addEventListener('click', ev => { ev.stopPropagation(); choose(sel === i ? -1 : i); });
       svg.append(g); nodes.push(g);
     });
-    svg.addEventListener('click', () => { if (sel >= 0) choose(-1); });
+    svg.addEventListener('click', () => { if (sel >= 0 && performance.now() - lastPick > 900) choose(-1); });
     reset.addEventListener('click', () => choose(-1));
     return h('div', { class: 'tfig' }, svg, reset, wrap);
   }
