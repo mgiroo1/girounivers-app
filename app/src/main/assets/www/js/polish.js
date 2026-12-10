@@ -6,8 +6,8 @@
 :root { --spring: cubic-bezier(.32,.72,0,1); --out: cubic-bezier(.2,.7,.2,1); }
 
 /* hojas (modales): entran con muelle, salen rápido; fondo con desenfoque */
-.modal-back { transition: opacity .2s ease-in, backdrop-filter .2s; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
-.modal-back.open { transition: opacity .3s ease-out, backdrop-filter .35s; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.modal-back { transition: opacity .2s ease-in; }
+.modal-back.open { transition: opacity .3s ease-out; }
 .modal { transform: translateY(100%); transition: transform .22s ease-in; will-change: transform; }
 .modal-back.open .modal { transform: none; transition: transform .45s var(--spring); }
 .modal.dragging { transition: none !important; }
@@ -30,7 +30,8 @@
 #pl-ind { position: absolute; top: 0; left: 0; height: 2px; width: 28px; border-radius: 0 0 3px 3px; background: var(--gold); box-shadow: 0 0 10px rgba(255,210,138,.7); transition: transform .4s var(--spring); pointer-events: none; }
 
 /* tarjetas: entrada escalonada y pulsación */
-.grid > .card { animation: pl-card .5s var(--out) backwards; animation-delay: calc(var(--i, 0) * 38ms); transition: transform .18s var(--out), border-color .25s, box-shadow .25s; }
+.grid > .card { transition: transform .18s var(--out), border-color .25s, box-shadow .25s; }
+.grid > .card.pl-in { animation: pl-card .42s var(--out) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
 .grid > .card:active { transform: scale(.965); }
 @keyframes pl-card { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 
@@ -41,7 +42,7 @@ img.pl-img { opacity: 0; transition: opacity .5s ease-out; }
 img.pl-img.pl-ok { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .view.active, #view-cielo.active, .grid > .card { animation: none !important; }
+  .view.active, #view-cielo.active, .grid > .card.pl-in { animation: none !important; }
   .modal, .modal-back, #pl-ind, #nav button svg, img.pl-img { transition-duration: .01s !important; }
 }`;
   const st = document.createElement('style'); st.id = 'polish-css'; st.textContent = css; document.head.appendChild(st);
@@ -59,11 +60,19 @@ img.pl-img.pl-ok { opacity: 1; }
   }
 
   // aparición escalonada de tarjetas y fundido de fotos
+  let burst = 0, burstT = 0;
   function prepare(node) {
     if (node.nodeType !== 1) return;
     const cards = node.matches('.grid') ? node.children : node.matches('.grid > .card') ? [node] : node.querySelectorAll ? node.querySelectorAll('.grid > .card') : [];
-    let k = 0, prev = null;
-    for (const c of cards) { if (c.parentNode !== prev) { prev = c.parentNode; k = 0; } c.style.setProperty('--i', Math.min(k++, 12)); }
+    // solo se animan las primeras tarjetas visibles, y no al volver de cerrar una ficha
+    const now = performance.now(); if (now - burstT > 120) burst = 0; burstT = now;
+    for (const c of cards) {
+      if (c.classList.contains('pl-in')) continue;
+      if (burst >= 8) break;
+      const closing = [...document.querySelectorAll('.modal-back:not(.open)')].some(m => !m.contains(c));
+      if (closing) break;
+      c.style.setProperty('--i', burst++); c.classList.add('pl-in');
+    }
     const imgs = node.tagName === 'IMG' ? [node] : node.querySelectorAll ? node.querySelectorAll('img') : [];
     imgs.forEach(im => {
       if (im.classList.contains('pl-img') || im.closest('#splash, #top')) return;
