@@ -300,3 +300,6 @@ window.G = window.G || {};
     draw();
   };
 })(window.G);
+
+// carga del pulido visual v5.0
+(function () { const s = document.createElement("script"); s.src = "js/polish.js"; document.head.appendChild(s); })();
