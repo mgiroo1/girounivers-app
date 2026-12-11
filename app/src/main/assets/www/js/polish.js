@@ -12,6 +12,9 @@
 .modal-back.open .modal { transform: none; transition: transform .45s var(--spring); }
 .modal.dragging { transition: none !important; }
 .modal-head { touch-action: none; }
+
+/* sin botón de nueva ficha en el catálogo */
+#view-catalogo .fab { display: none !important; }
 .modal-head::before { content: ''; position: absolute; left: 50%; top: 6px; width: 36px; height: 4px; margin-left: -18px; border-radius: 4px; background: rgba(255,255,255,.18); }
 .modal-head { position: relative; padding-top: 16px; }
 
