@@ -291,12 +291,25 @@ window.G = window.G || {};
 
   // ---------- interacción ----------
   const ptrs = new Map();
-  let downInfo = null, lastPinch = 0;
+  let downInfo = null, lastPinch = 0, flyId = 0, vel = null;
   function clampView() { S.alt0 = Math.max(-35, Math.min(90, S.alt0)); S.az0 = A.norm(S.az0); S.fov = Math.max(6, Math.min(130, S.fov)); }
+  // inercia: al soltar, el cielo sigue deslizándose y frena poco a poco
+  function glide(v0) {
+    const id = ++flyId; let { az, al } = v0, last = performance.now();
+    (function f(t) {
+      if (id !== flyId) return;
+      const dt = Math.min(40, t - last); last = t;
+      const k = Math.exp(-dt / 330); az *= k; al *= k;
+      S.az0 += az * dt; S.alt0 += al * dt;
+      if (S.alt0 <= -35 || S.alt0 >= 90) al = 0;
+      clampView(); S.dirty = true;
+      if (Math.abs(az) + Math.abs(al) > 0.002) requestAnimationFrame(f);
+    })(last);
+  }
   function bindCanvas() {
     cv.style.touchAction = 'none';
     cv.addEventListener('pointerdown', e => {
-      cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+      flyId++; vel = null; cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
       downInfo = ptrs.size === 1 ? { x: e.offsetX, y: e.offsetY, t: Date.now(), moved: 0 } : null;
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; lastPinch = Math.hypot(a.x - b.x, a.y - b.y); }
       if (S.gyro) setGyro(false);
@@ -308,8 +321,10 @@ window.G = window.G || {};
       if (ptrs.size === 1) {
         if (downInfo) downInfo.moved += Math.abs(dx) + Math.abs(dy);
         const sc = scale();
-        S.az0 -= dx / (sc * Math.max(0.25, Math.cos(S.alt0 * RAD))) * DEG;
-        S.alt0 += dy / sc * DEG;
+        const daz = -dx / (sc * Math.max(0.25, Math.cos(S.alt0 * RAD))) * DEG, dal = dy / sc * DEG;
+        S.az0 += daz; S.alt0 += dal;
+        const tn = performance.now(), dt = Math.max(1, tn - (vel ? vel.t : tn - 16));   // velocidad para la inercia
+        vel = { t: tn, az: (vel ? vel.az * .6 : 0) + .4 * daz / dt, al: (vel ? vel.al * .6 : 0) + .4 * dal / dt };
       } else if (ptrs.size === 2) {
         const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (lastPinch) S.fov *= lastPinch / d; lastPinch = d;
@@ -319,6 +334,7 @@ window.G = window.G || {};
     const up = e => {
       const had = ptrs.delete(e.pointerId);
       if (downInfo && ptrs.size === 0 && had && downInfo.moved < 8 && Date.now() - downInfo.t < 500) tap(e.offsetX, e.offsetY);
+      if (ptrs.size === 0 && had && vel && downInfo && downInfo.moved >= 8 && performance.now() - vel.t < 90) glide(vel);
       if (ptrs.size < 2) lastPinch = 0; downInfo = null;
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -386,11 +402,12 @@ window.G = window.G || {};
     const a = posOf(k);
     animateTo(a.az, a.alt, k.kind === 'constellation' ? 55 : Math.min(S.fov, 40));
   }
-  function animateTo(az, alt, fov) {
-    const from = { az: S.az0, alt: S.alt0, fov: S.fov }; const dAz = A.norm180(az - from.az);
+  function animateTo(az, alt, fov, dur) {
+    const id = ++flyId, from = { az: S.az0, alt: S.alt0, fov: S.fov }; const dAz = A.norm180(az - from.az);
     const t0 = performance.now();
     (function step(t) {
-      const k = Math.min(1, (t - t0) / 500), e = 1 - Math.pow(1 - k, 3);
+      if (id !== flyId) return;
+      const k = Math.min(1, (t - t0) / (dur || 700)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       S.az0 = from.az + dAz * e; S.alt0 = from.alt + (alt - from.alt) * e; S.fov = from.fov + (fov - from.fov) * e;
       clampView(); S.dirty = true;
       if (k < 1) requestAnimationFrame(step);
@@ -480,9 +497,9 @@ window.G = window.G || {};
         h('button', { class: 'chip-btn', onclick: openLayers }, '☰ Capas'),
         h('button', { class: 'chip-btn', id: 'btn-gyro', onclick: () => setGyro(!S.gyro) }, '🧭 Brújula'));
       const zoom = h('div', { class: 'sky-zoom' },
-        h('button', { class: 'icon-btn round', onclick: () => { S.fov = S.fov / 1.35; clampView(); S.dirty = true; } }, '＋'),
+        h('button', { class: 'icon-btn round', onclick: () => animateTo(S.az0, S.alt0, Math.max(6, S.fov / 1.35), 350) }, '＋'),
         h('span', { id: 'sky-fov', class: 'small muted' }, ''),
-        h('button', { class: 'icon-btn round', onclick: () => { S.fov = S.fov * 1.35; clampView(); S.dirty = true; } }, '－'));
+        h('button', { class: 'icon-btn round', onclick: () => animateTo(S.az0, S.alt0, Math.min(130, S.fov * 1.35), 350) }, '－'));
       const bar = h('div', { class: 'sky-time' },
         h('button', { onclick: () => step(-86400000) }, '«'), h('button', { onclick: () => step(-3600000) }, '‹'),
         h('div', { class: 'tcenter', onclick: () => { S.offset = 0; S.anim = false; bodiesKey = -1; S.dirty = true; } }, timeEl, h('small', null, 'toca para volver a ahora')),

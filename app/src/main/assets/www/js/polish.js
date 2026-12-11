@@ -6,8 +6,8 @@
 :root { --spring: cubic-bezier(.32,.72,0,1); --out: cubic-bezier(.2,.7,.2,1); }
 
 /* hojas (modales): entran con muelle, salen rápido; fondo con desenfoque */
-.modal-back { transition: opacity .2s ease-in; }
-.modal-back.open { transition: opacity .3s ease-out; }
+.modal-back { transition: opacity .2s ease-in, backdrop-filter .2s; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
+.modal-back.open { transition: opacity .3s ease-out, backdrop-filter .35s; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .modal { transform: translateY(100%); transition: transform .22s ease-in; will-change: transform; }
 .modal-back.open .modal { transform: none; transition: transform .45s var(--spring); }
 .modal.dragging { transition: none !important; }
@@ -41,7 +41,17 @@
 img.pl-img { opacity: 0; transition: opacity .5s ease-out; }
 img.pl-img.pl-ok { opacity: 1; }
 
+/* aro de progreso (retos) y pantalla de inicio */
+.ring { animation: pl-ring 1.1s var(--out); }
+@property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes pl-ring { from { --p: 0; } }
+.ring { transition: --p .8s var(--out); }
+#splash.hide { transform: scale(1.04); transition: opacity .6s, transform .7s var(--out); }
+#splash .logo-svg { animation: pl-logo 1.6s var(--out) both; }
+@keyframes pl-logo { from { opacity: 0; transform: scale(.88) rotate(-6deg); } to { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .ring { animation: none !important; }
   .view.active, #view-cielo.active, .grid > .card.pl-in { animation: none !important; }
   .modal, .modal-back, #pl-ind, #nav button svg, img.pl-img { transition-duration: .01s !important; }
 }`;
@@ -84,6 +94,21 @@ img.pl-img.pl-ok { opacity: 1; }
   }
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(prepare))).observe(document.body, { childList: true, subtree: true });
   prepare(document.body);
+
+  // contadores que suben desde 0 (p. ej. 3/40 en Retos)
+  function countUp(b) {
+    if (b.__cu || matchMedia('(prefers-reduced-motion: reduce)').matches) return; b.__cu = 1;
+    const m = /^(\d+)(.*)$/.exec(b.textContent); if (!m) return;
+    const end = +m[1], rest = m[2]; if (end < 1) return;
+    const t0 = performance.now();
+    (function f(t) {
+      const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      b.textContent = Math.round(end * e) + rest; if (k < 1 && b.isConnected) requestAnimationFrame(f);
+    })(t0);
+  }
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType === 1) (n.matches('.ring') ? [n] : n.querySelectorAll ? [...n.querySelectorAll('.ring')] : []).forEach(r => r.firstElementChild && r.querySelector('b') && countUp(r.querySelector('b')));
+  }))).observe(document.body, { childList: true, subtree: true });
 
   // arrastrar hacia abajo la cabecera de una hoja para cerrarla
   let drag = null;
