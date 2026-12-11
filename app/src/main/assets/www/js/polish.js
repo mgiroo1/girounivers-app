@@ -73,12 +73,16 @@ img.pl-img.pl-ok { opacity: 1; }
   let burst = 0, burstT = 0;
   function prepare(node) {
     if (node.nodeType !== 1) return;
+    // quita el botón «Eliminar ficha» de las fichas del catálogo
+    (node.matches('.btn.danger') ? [node] : node.querySelectorAll ? [...node.querySelectorAll('.btn.danger')] : []).forEach(b => {
+      if (/^(Eliminar ficha|Delete entry)$/.test(b.textContent.trim())) (b.closest('.row-btns') || b).remove();
+    });
     const cards = node.matches('.grid') ? node.children : node.matches('.grid > .card') ? [node] : node.querySelectorAll ? node.querySelectorAll('.grid > .card') : [];
     // solo se animan las primeras tarjetas visibles, y no al volver de cerrar una ficha
     const now = performance.now(); if (now - burstT > 120) burst = 0; burstT = now;
     for (const c of cards) {
       if (c.classList.contains('pl-in')) continue;
-      if (burst >= 8) break;
+      if (burst >= 12) break;
       const closing = [...document.querySelectorAll('.modal-back:not(.open)')].some(m => !m.contains(c));
       if (closing) break;
       c.style.setProperty('--i', burst++); c.classList.add('pl-in');
@@ -129,6 +133,14 @@ img.pl-img.pl-ok { opacity: 1; }
     if (dy > 120 || (fast && dy > 40)) { const x = sheet.querySelector('.modal-head .icon-btn'); if (x) x.click(); }
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+
+  // si hay una versión nueva de la web (service worker nuevo), recarga sola una vez
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      let done = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done) { done = true; location.reload(); } });
+    }
+  } catch (_) {}
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nav); else nav();
 })();
