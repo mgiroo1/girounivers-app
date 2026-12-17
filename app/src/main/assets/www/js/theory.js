@@ -178,7 +178,7 @@ window.G = window.G || {};
   }
 
   function figure(id) {
-    const f = FIGS[id](), zoom = ZOOM[id] || ZOOM.default; let sel = -1;
+    const f = (FIGS[id] || G.THEORY_FIGS[id])(), zoom = ZOOM[id] || ZOOM.default; let sel = -1;
     const W0 = 320, H0 = 200, view = { x: 0, y: 0, w: W0, h: H0 }; let raf = 0;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 320 200'); svg.setAttribute('class', 'tfig-svg'); svg.setAttribute('role', 'img');
@@ -244,7 +244,7 @@ window.G = window.G || {};
   // portadas opcionales (foto elegida en G.kv 'theoryCovers' o, si no, la primera subida) para secciones y temas
   let covers = null;
   const loadCovers = async () => { if (!covers) { try { covers = (await G.kv.get('theoryCovers')) || {}; } catch (e) { covers = {}; } } return covers; };
-  const SEC_COLOR = { estrellas: '#ffd28a', agujeros: '#c9ccd8', galaxias: '#a893ff', nebulosas: '#ff8fb8', planetas: '#ffb86b', cosmologia: '#7aa2ff', fenomenos: '#ff7b8b', entender: '#bfe6ff', curiosidades: '#7fe3a0' };
+  const SEC_COLOR = { estrellas: '#ffd28a', agujeros: '#c9ccd8', galaxias: '#a893ff', nebulosas: '#ff8fb8', planetas: '#ffb86b', cosmologia: '#7aa2ff', fenomenos: '#ff7b8b', entender: '#bfe6ff', curiosidades: '#7fe3a0', zodiaco: '#7de3d0' };
   const secOf = id => G.THEORY_SECS.find(x => x[0] === id);
 
   // tarjeta con símbolo, título y, junto al título, el botón de portada
@@ -302,4 +302,4 @@ window.G = window.G || {};
 })(window.G);
 
 // carga del pulido visual v5.0
-(function () { const s = document.createElement("script"); s.src = "js/polish.js"; document.head.appendChild(s); })();
+["js/zodiac.js", "js/polish.js"].forEach(f => { const s = document.createElement("script"); s.src = f; document.head.appendChild(s); });
