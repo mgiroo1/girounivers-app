@@ -39,8 +39,10 @@ const Z = [
     ['δ1 Tau', 'δ1 Tau', 4.382, 17.54, 3.8, null, null],
     ['γ Tau', 'γ Tau', 4.330, 15.63, 3.65, 'La esquina de la «V» de las Híades, a unos 150 años luz.', 'The corner of the Hyades “V”, about 150 light-years away.'],
     ['θ2 Tau', 'θ2 Tau', 4.478, 15.87, 3.4, null, null],
+    ['λ Tau', 'λ Tau', 4.011, 12.49, 3.5, 'Una binaria eclipsante a unos 400 años luz: cada 3,95 días una estrella tapa a la otra y su brillo baja de magnitud 3,4 a 3,9. Marca la rama derecha (oeste) del toro.', 'An eclipsing binary about 400 light-years away: every 3.95 days one star covers the other and its brightness drops from magnitude 3.4 to 3.9. It marks the right (west) branch of the bull.'],
+    ['ο Tau', 'ο Tau', 3.413, 9.03, 3.6, 'Una gigante naranja a unos 300 años luz, en el extremo de la rama derecha (oeste) del toro, hacia las Pléyades.', 'An orange giant about 300 light-years away, at the end of the bull’s right (west) branch, toward the Pleiades.', '#ffc88a'],
     ['Alcíone', 'η Tau', 3.783, 24.10, 2.87, 'La más brillante de las Pléyades. El cúmulo tiene unos 100 millones de años y unas mil estrellas; a simple vista se ven de 6 a 9.', 'The brightest of the Pleiades. The cluster is about 100 million years old and has about a thousand stars; the naked eye sees 6 to 9.']],
-  ln: [['Tianguan', 'Aldebarán', 'θ2 Tau', 'γ Tau', 'δ1 Tau', 'Ain', 'Elnath']],
+  ln: [['Tianguan', 'Aldebarán', 'θ2 Tau', 'γ Tau', 'δ1 Tau', 'Ain', 'Elnath'], ['γ Tau', 'λ Tau', 'ο Tau']],
   ex2: [['Nebulosa del Cangrejo (M1)', 'Crab Nebula (M1)', 5.575, 22.02, 'n', 'Restos de la supernova de 1054, a unos 6 500 años luz. En su centro hay un púlsar que gira unas 30 veces por segundo.', 'Remnant of the supernova of 1054, about 6,500 light-years away. At its center is a pulsar spinning about 30 times per second.']] },
 
 { id: 'geminis', sym: '♊', n: ['Géminis', 'Gemini'], ab: 'Gem', sun: ['21 jun – 20 jul', '21 Jun – 20 Jul'], best: ['de enero a marzo', 'January to March'],
@@ -270,58 +272,15 @@ Z.push(
         ['Galaxia fantasma (M74)', 'Phantom Galaxy (M74)', 1.612, 15.78, 'g', 'Una espiral vista de frente a unos 32 millones de años luz; muy tenue, de ahí su apodo.', 'A face-on spiral about 32 million light-years away; very faint, hence its nickname.']] }
 );
 
-  // ---------- figuras generadas con coordenadas reales (AR/Dec) ----------
-  const f1 = (n, d) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toString();
+  // ---------- datos para el mapa interactivo (G.starMap, en skymap.js) ----------
   const enN = n => ({ 'Régulo': 'Regulus', 'Alcíone': 'Alcyone' }[n] || n.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
-  const fmtMag = (m, en) => { const s = String(m); return en ? s : s.replace('.', ','); };
-  const EPS = 23.44 * Math.PI / 180;
-  const unwrap = z => { const all = z.st.map(s => s[2]).concat(z.ex2.map(e => e[2])); const w = Math.max(...all) - Math.min(...all) > 12; return r => (w && r > 12 ? r - 24 : r); };
-  function build(z) {
-    const uw = unwrap(z);
-    const pts = z.st.map(s => ({ k: 'st', n: s[0], b: s[1], ra: uw(s[2]), dec: s[3], mag: s[4], es: s[5], en: s[6], col: s[7] }))
-      .concat(z.ex2.map(e => ({ k: e[4], n: e[0], ne: e[1], ra: uw(e[2]), dec: e[3], es: e[5], en: e[6] })));
-    const ras = pts.map(p => p.ra), decs = pts.map(p => p.dec);
-    const rMin = Math.min(...ras), rMax = Math.max(...ras), dMin = Math.min(...decs), dMax = Math.max(...decs);
-    const cra = (rMin + rMax) / 2, cdec = (dMin + dMax) / 2, cs = Math.cos(cdec * Math.PI / 180);
-    const wDeg = Math.max(4, (rMax - rMin) * 15 * cs), hDeg = Math.max(4, dMax - dMin);
-    const k = Math.min((320 - 76) / wDeg, (200 - 62) / hDeg, 13);
-    const X = ra => 160 - (ra - cra) * 15 * cs * k, Y = dec => 100 - (dec - cdec) * k;
-    let svg = '';
-    // eclíptica: dec = atan(tan ε · sen AR)
-    let e = '';
-    for (let r = cra - 9; r <= cra + 9; r += 0.1) { const a = r * 15 * Math.PI / 180; const d = Math.atan(Math.tan(EPS) * Math.sin(a)) * 180 / Math.PI; e += (e ? 'L' : 'M') + f1(X(r), 1) + ' ' + f1(Y(d), 1); }
-    svg += `<path d="${e}" fill="none" stroke="#ffd28a" stroke-opacity=".55" stroke-width="1" stroke-dasharray="5 4"/>`;
-    const byName = {}; pts.forEach(p => { if (p.k === 'st') byName[p.n] = p; });
-    z.ln.forEach(l => { svg += `<polyline points="${l.map(n => f1(X(byName[n].ra), 1) + ',' + f1(Y(byName[n].dec), 1)).join(' ')}" fill="none" stroke="#6f86c9" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>`; });
-    pts.forEach(p => {
-      const x = f1(X(p.ra), 1), y = f1(Y(p.dec), 1);
-      if (p.k === 'st') { const r = Math.max(1.4, 4.4 - 0.78 * p.mag); svg += `<circle cx="${x}" cy="${y}" r="${f1(r * 2.1, 1)}" fill="${p.col || '#dfe8ff'}" fill-opacity=".13"/><circle cx="${x}" cy="${y}" r="${f1(r, 1)}" fill="${p.col || '#fff'}"/>`; }
-      else if (p.k === 'c') svg += `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#86c9ff" stroke-width="1" stroke-dasharray="2 2"/>`;
-      else if (p.k === 'g') svg += `<ellipse cx="${x}" cy="${y}" rx="7" ry="3.2" fill="#a893ff" fill-opacity=".35" stroke="#a893ff" transform="rotate(-25 ${x} ${y})"/>`;
-      else if (p.k === 'n') svg += `<circle cx="${x}" cy="${y}" r="7" fill="#ff8fb8" fill-opacity=".3" stroke="#ff8fb8" stroke-opacity=".6"/>`;
-      else svg += `<path d="M${f1(X(p.ra) - 5, 1)} ${y}H${f1(X(p.ra) + 5, 1)}M${x} ${f1(Y(p.dec) - 5, 1)}V${f1(Y(p.dec) + 5, 1)}" stroke="#ffd28a" stroke-width="1.3"/>`;
-    });
-    svg += `<text x="10" y="192" font-size="21" fill="#fff" fill-opacity=".1" font-weight="700" letter-spacing="2">${z.n[0].toUpperCase()}</text>`;
-    svg += `<text x="310" y="14" font-size="8" fill="#ffd28a" fill-opacity=".8" text-anchor="end">${G.lang === 'en' ? 'dashed = ecliptic' : 'discontinua = eclíptica'}</text>`;
-    // estrellas con ficha numerada: más brillantes primero
-    const withNote = pts.filter(p => (p.k === 'st' ? p.es : true));
-    withNote.sort((a, b) => (a.k === 'st' ? a.mag : 5) - (b.k === 'st' ? b.mag : 5));
-    // separa los números que quedarían solapados y los une con una línea fina a su estrella
-    const pos = withNote.map(p => ({ x: X(p.ra), y: Y(p.dec) })), home = pos.map(q => ({ x: q.x, y: q.y }));
-    for (let it = 0; it < 120; it++) {
-      for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
-        let dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y, d = Math.hypot(dx, dy);
-        if (d < 19) { if (d < 0.01) { dx = 1; dy = 0.3; d = 1.04; } const m = (19 - d) / 2 / d; pos[i].x -= dx * m; pos[i].y -= dy * m; pos[j].x += dx * m; pos[j].y += dy * m; }
-      }
-      pos.forEach(q => { q.x = Math.max(11, Math.min(309, q.x)); q.y = Math.max(11, Math.min(189, q.y)); });
-    }
-    pos.forEach((q, i) => { if (Math.hypot(q.x - home[i].x, q.y - home[i].y) > 3) svg += `<line x1="${f1(home[i].x, 1)}" y1="${f1(home[i].y, 1)}" x2="${f1(q.x, 1)}" y2="${f1(q.y, 1)}" stroke="#86c9ff" stroke-opacity=".6" stroke-width=".8"/>`; });
-    return { svg, spots: withNote.map((p, i) => {
-      const x = +f1(pos[i].x, 1), y = +f1(pos[i].y, 1);
-      if (p.k === 'st') return [x, y, p.n + (p.b !== p.n ? ' (' + p.b + ')' : ''), 'Mag. ' + fmtMag(p.mag, false) + ' · ' + p.es, enN(p.n) + (p.b !== p.n ? ' (' + p.b + ')' : ''), 'Mag. ' + fmtMag(p.mag, true) + ' · ' + p.en];
-      return [x, y, p.n, p.es, p.ne, p.en];
-    }) };
+  const f1 = (n, d) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toString();
+  function zSpec(z) {
+    return { title: z.n[0], titleEn: z.n[1], ecliptic: true, lines: z.ln,
+      pts: z.st.map(s => ({ k: 'st', n: s[0], ne: enN(s[0]), b: s[1], ra: s[2], dec: s[3], mag: s[4], es: s[5], en: s[6], col: s[7] }))
+        .concat(z.ex2.map(e => ({ k: e[4], n: e[0], ne: e[1], ra: e[2], dec: e[3], es: e[5], en: e[6] }))) };
   }
+  G.zSpec = zSpec; G.ZODIAC = {}; Z.forEach(z => { G.ZODIAC[z.id] = z; });
 
   // ---------- el cinturón zodiacal (figura general) ----------
   const WHEEL = ['Piscis', 'Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Ofiuco', 'Sagitario', 'Capricornio', 'Acuario'];
@@ -357,7 +316,8 @@ Z.push(
   // ---------- registro: figuras, sección y temas ----------
   G.THEORY_FIGS = G.THEORY_FIGS || {};
   G.THEORY_FIGS['zod-rueda'] = wheel;
-  Z.forEach(z => { G.THEORY_FIGS['zod-' + z.id] = () => build(z); });
+  G.THEORY_MAPS = G.THEORY_MAPS || {};
+  Z.forEach(z => { G.THEORY_MAPS['zod-' + z.id] = () => G.starMap(zSpec(z)); });
 
   const sec = ['zodiaco', 'Zodiaco', 'Zodiac', '♈' + NS12];
   if (!G.THEORY_SECS.some(s => s[0] === 'zodiaco')) { const i = G.THEORY_SECS.findIndex(s => s[0] === 'curiosidades'); G.THEORY_SECS.splice(i < 0 ? G.THEORY_SECS.length : i, 0, sec); }
@@ -375,7 +335,7 @@ Z.push(
   Z.forEach(z => {
     if (G.THEORY.some(t => t.id === 'zod-' + z.id)) return;
     G.THEORY.push({ id: 'zod-' + z.id, sec: 'zodiaco', fig: 'zod-' + z.id, ex: z.ex,
-      es: [z.n[0] + ' ' + z.sym + NS12, z.lead[0], z.p.map(x => x[0]).concat(['Se ve mejor ' + z.best[0] + ' (por la noche, desde el hemisferio norte). Las estrellas del dibujo están en su posición real; la línea discontinua dorada es la eclíptica, por donde pasa el Sol.']), z.key[0], z.fun[0]],
-      en: [z.n[1] + ' ' + z.sym + NS12, z.lead[1], z.p.map(x => x[1]).concat(['Best seen ' + z.best[1] + ' (at night, from the northern hemisphere). The stars in the drawing are at their real positions; the dashed golden line is the ecliptic, where the Sun travels.']), z.key[1], z.fun[1]] });
+      es: [z.n[0] + ' ' + z.sym + NS12, z.lead[0], z.p.map(x => x[0]).concat(['Se ve mejor ' + z.best[0] + ' (por la noche, desde el hemisferio norte). Las estrellas del mapa están en su posición real; la línea discontinua dorada es la eclíptica, por donde pasa el Sol. Arrastra y pellizca para moverte: al acercarte aparecen los nombres y al tocar una estrella se abre su información.']), z.key[0], z.fun[0]],
+      en: [z.n[1] + ' ' + z.sym + NS12, z.lead[1], z.p.map(x => x[1]).concat(['Best seen ' + z.best[1] + ' (at night, from the northern hemisphere). The stars on the map are at their real positions; the dashed golden line is the ecliptic, where the Sun travels. Drag and pinch to move around: names appear as you zoom in, and tapping a star opens its information.']), z.key[1], z.fun[1]] });
   });
 })(window.G);

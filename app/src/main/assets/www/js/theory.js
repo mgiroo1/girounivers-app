@@ -178,6 +178,7 @@ window.G = window.G || {};
   }
 
   function figure(id) {
+    if (G.THEORY_MAPS && G.THEORY_MAPS[id]) return G.THEORY_MAPS[id]();
     const f = (FIGS[id] || G.THEORY_FIGS[id])(), zoom = ZOOM[id] || ZOOM.default; let sel = -1;
     const W0 = 320, H0 = 200, view = { x: 0, y: 0, w: W0, h: H0 }; let raf = 0;
     const svg = document.createElementNS(NS, 'svg');
@@ -302,4 +303,4 @@ window.G = window.G || {};
 })(window.G);
 
 // carga del pulido visual v5.0
-["js/zodiac.js", "js/polish.js"].forEach(f => { const s = document.createElement("script"); s.src = f; document.head.appendChild(s); });
+["js/skymap.js", "js/zodiac.js", "js/polish.js"].forEach(f => { const s = document.createElement("script"); s.src = f; document.head.appendChild(s); });
