@@ -215,14 +215,30 @@ window.G = window.G || {};
   };
 
   // ---------- datos de una constelación para el mapa ----------
-  G.conSpec = function (id) {
+  G.conSpec = function (id, e) {
     if (G.ZODIAC && G.ZODIAC[id] && G.zSpec) return G.zSpec(G.ZODIAC[id]);
-    const c = (G.cons || []).find(x => x.id === id); if (!c) return null;
-    const names = new Set(); c.lines.forEach(l => l.forEach(sr => sr && names.add(sr.name)));
-    const stars = []; const seen = new Set();
+    const cons = G.cons || [], nn = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const abbrOf = e && /(?:·|\()\s*([A-Z][A-Za-z]{2})\s*\)?\s*$/.exec(String(e.sub || ''));
+    let c = cons.find(x => x.id === id) || (e && cons.find(x => nn(x.name) === nn(e.name))) || (abbrOf && cons.find(x => x.abbr === abbrOf[1]));
+    if (!c) {
+      // sin líneas definidas: al menos las estrellas brillantes de esa constelación, si las conocemos
+      const ab = abbrOf ? abbrOf[1] : null;
+      const st = ab ? (G.stars || []).filter(sr => sr.con === ab).sort((p, q) => p.mag - q.mag).slice(0, 14) : [];
+      return st.length ? { title: e ? e.name : id, pts: st.map(sr => ({ k: 'st', n: sr.name, ne: sr.name, b: sr.name, id: sr.id, ra: sr.ra / 15, dec: sr.dec, mag: sr.mag })), lines: [], ecliptic: false, approx: true } : null;
+    }
+    const stars = [], seen = new Set();
     c.lines.forEach(l => l.forEach(sr => { if (sr && !seen.has(sr.name)) { seen.add(sr.name); stars.push(sr); } }));
     (G.stars || []).forEach(sr => { if (sr.con === c.abbr && !seen.has(sr.name) && sr.mag < 3.6) { seen.add(sr.name); stars.push(sr); } });
     return { title: c.name, pts: stars.map(sr => ({ k: 'st', n: sr.name, ne: sr.name, b: sr.name, id: sr.id, ra: sr.ra / 15, dec: sr.dec, mag: sr.mag })), lines: c.lines.map(l => l.filter(Boolean).map(sr => sr.name)), ecliptic: false };
+  };
+
+  // ilustración decorativa (cielo estrellado) para las constelaciones de las que no hay datos de estrellas
+  G.starfieldThumb = function (id) {
+    let sd = 0; for (const ch of String(id)) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+    let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#060a1c"/>';
+    for (let i = 0; i < 34; i++) { const r = 0.6 + rnd() * 1.6; s += `<circle cx="${f1(rnd() * 320)}" cy="${f1(rnd() * 130)}" r="${f1(r)}" fill="#fff" fill-opacity="${f1(0.35 + rnd() * 0.6)}"/>`; }
+    return 'url("data:image/svg+xml,' + encodeURIComponent(s + '</svg>') + '")';
   };
 
   // ---------- catálogo: ilustración como portada y mapa dentro de la ficha ----------
@@ -237,8 +253,8 @@ window.G = window.G || {};
     el.__ill = e.id;
     const hasPhoto = el.classList.contains('has-cover');
     if (hasPhoto && e.cover !== '__ill') return;
-    const spec = G.conSpec(e.id); if (!spec) return;
-    const img = thumbCache[e.id] || (thumbCache[e.id] = G.starMapThumb(spec));
+    let spec = G.conSpec(e.id, e); if (spec && spec.approx && spec.pts.length < 3) spec = null;
+    const img = thumbCache[e.id] || (thumbCache[e.id] = spec ? G.starMapThumb(spec) : G.starfieldThumb(e.id));
     el.style.setProperty('--ill', 'linear-gradient(180deg,rgba(4,5,12,0) 35%,rgba(4,5,12,.88)), ' + img);
     el.setAttribute('data-ill', '1'); el.classList.add('has-cover');
   }
@@ -246,7 +262,7 @@ window.G = window.G || {};
     const entry = head.parentElement; if (!entry || !entry.classList.contains('entry') || entry.querySelector('.smap')) return;
     const modal = head.closest('.modal'), t = modal && modal.querySelector('.modal-head h3'); if (!t) return;
     const e = conByName(t.textContent); if (!e) return;
-    const spec = G.conSpec(e.id); if (!spec) return;
+    const spec = G.conSpec(e.id, e); if (!spec || (spec.approx && spec.pts.length < 3)) return;
     const sec = h('section', { class: 'sec' }, h('h4', null, G.x('Mapa de la constelación', 'Constellation map')), G.starMap(spec));
     const btn = h('button', { type: 'button', class: 'chip smap-cover' }, '');
     const label = () => { btn.textContent = e.cover === '__ill' ? G.x('✓ Esta ilustración es la portada', '✓ This illustration is the cover') : G.x('🖼 Usar la ilustración como portada', '🖼 Use the illustration as cover'); };
