@@ -6,13 +6,13 @@ It runs as an Android app (APK) and as a web app you can add to your iPhone home
 
 ## Screenshots
 
-| Sky map | Constellation map | Catalogue card | Theory figure |
+| Sky map | Solar system | Constellations | Constellation map |
 |---|---|---|---|
-| ![Sky](docs/screenshots/sky.jpeg) | ![Constellation map](docs/screenshots/star-map.jpeg) | ![Card](docs/screenshots/card.jpeg) | ![Theory figure](docs/screenshots/theory-figure.jpeg) |
+| ![Sky](docs/screenshots/sky.jpeg) | ![Solar system](docs/screenshots/solar-system.jpeg) | ![Constellations](docs/screenshots/constellations.jpeg) | ![Constellation map](docs/screenshots/star-map.jpeg) |
 
-| Constellations | Zodiac | Solar system | Theory |
+| Catalogue card | Theory | Theory figure | Zodiac |
 |---|---|---|---|
-| ![Constellations](docs/screenshots/constellations.jpeg) | ![Zodiac](docs/screenshots/zodiac.jpeg) | ![Solar system](docs/screenshots/solar-system.jpeg) | ![Theory](docs/screenshots/theory.jpeg) |
+| ![Card](docs/screenshots/card.jpeg) | ![Theory](docs/screenshots/theory.jpeg) | ![Theory figure](docs/screenshots/theory-figure.jpeg) | ![Zodiac](docs/screenshots/zodiac.jpeg) |
 
 ## Features
 
@@ -42,6 +42,30 @@ On the web version there are no agenda notifications, and data lives in the brow
 ## Privacy
 
 Photos, notes and settings are stored only on your device. The app uses the internet only for map tiles and the weather forecast.
+
+## Project structure
+
+```
+app/src/main/assets/www/    web interface (index.html, js/, css/, icons/)
+app/src/main/java/          Android code (WebView, photo picker, notifications)
+.github/workflows/          automatic builds: APK release and iPhone web version
+```
+
+## Tech
+
+- Android WebView wrapper (Java) around a plain HTML, CSS and JavaScript app, with no framework.
+- Local storage in IndexedDB, and a service worker for offline use that checks the network first, so the web version always loads the latest files.
+- Interactive star maps and figures are drawn as SVG, with their own pan, pinch-zoom and tap handling.
+- Android local notifications with `AlarmManager`.
+- The Bortle model is an estimate computed from a table of towns and cities; it is meant as a guide, not a measurement.
+
+## Building
+
+Every push to `main` runs GitHub Actions:
+- **Build APK** compiles the app, signs it and publishes a release. The signing key is stored in the repository secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD`, so it is never in the code.
+- **Publish web** copies the web interface to the `gh-pages` branch, which GitHub Pages serves.
+
+To publish a new version, raise `versionCode` and `versionName` in `app/build.gradle`, then commit and push. The release title and description come from the commit message.
 
 ## Credits
 
