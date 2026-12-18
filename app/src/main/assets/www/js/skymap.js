@@ -263,7 +263,8 @@ window.G = window.G || {};
 
   // ---------- catálogo: ilustración como portada y mapa dentro de la ficha ----------
   const norm = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const conByName = name => (G.entries || []).find(e => e.cat === 'constelacion' && norm(e.name) === norm(name));
+  // el nombre que se ve en la tarjeta puede estar traducido (inglés): se compara con el nombre original y con el traducido
+  const conByName = name => { const n = norm(name); return (G.entries || []).find(e => e.cat === 'constelacion' && (norm(e.name) === n || norm(G.t ? G.t(e.name) : e.name) === n)); };
   const saveEntries = () => { try { G.kv.set('entries', G.entries); } catch (_) { } };
   const thumbCache = {};
   function decorateCard(el) {

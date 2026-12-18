@@ -57,6 +57,11 @@ window.G = window.G || {};
     Z.acuario.ln = [['ν Aqr', 'Albali', 'μ Aqr', 'Sadalsuud', 'Sadalmelik', 'Sadachbia', 'ζ Aqr'], ['ζ Aqr', 'π Aqr'], ['Sadachbia', 'π Aqr'], ['Sadalmelik', 'θ Aqr', 'ι Aqr'], ['ζ Aqr', 'η Aqr', 'Hudoor', 'τ2 Aqr', 'Skat', '88 Aqr']];
   }
 
+  // nombres en inglés de las constelaciones nuevas (si la app no los tenía ya)
+  if (G.D) Object.entries({ 'Cáncer': 'Cancer', 'Piscis': 'Pisces', 'Ofiuco': 'Ophiuchus', 'Ballena': 'Cetus', 'Hidra': 'Hydra', 'Delfín': 'Delphinus', 'Flecha': 'Sagitta', 'Cuervo': 'Corvus', 'Copa': 'Crater', 'Liebre': 'Lepus',
+    'Corona Austral': 'Corona Australis', 'Pez Austral': 'Piscis Austrinus', 'Lagarto': 'Lacerta', 'Triángulo': 'Triangulum', 'Cabellera de Berenice': 'Coma Berenices', 'Perros de Caza': 'Canes Venatici',
+    'Lobo': 'Lupus', 'Tucán': 'Tucana', 'Grulla': 'Grus', 'Escudo': 'Scutum', 'Serpiente': 'Serpens', 'Quilla': 'Carina', 'Vela': 'Vela' }).forEach(([es, en]) => { if (G.D[es] === undefined) G.D[es] = en; });
+
   // ----- sincronizar con el cielo: estrellas nuevas + G.cons -----
   const R = Math.PI / 180, NOW = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 31557600000;
   let seq = 0;
