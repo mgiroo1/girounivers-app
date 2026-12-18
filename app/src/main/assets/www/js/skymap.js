@@ -16,7 +16,7 @@ window.G = window.G || {};
 .smap-box { position: relative; aspect-ratio: 8 / 5; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #0b1030 0%, #02030a 75%); }
 .smap-svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .smap-svg.drag { cursor: grabbing; }
-.smap-svg text { font-family: inherit; pointer-events: none; paint-order: stroke; stroke: #02030a; stroke-width: 2.6px; stroke-linejoin: round; }
+.smap-svg .lb { font-family: inherit; pointer-events: none; paint-order: stroke; stroke: #02030a; stroke-width: 2.6px; stroke-linejoin: round; }
 .smap-svg .lb { opacity: 0; transition: opacity .25s; } .smap-svg .lb.on { opacity: 1; }
 .smap-ctl { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
 .smap-ctl button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: rgba(5, 8, 20, .72); color: var(--text); font-size: 17px; line-height: 1; padding: 0; cursor: pointer; transition: transform .15s, background-color .2s; }
@@ -69,9 +69,9 @@ window.G = window.G || {};
   // ---------- el mapa interactivo ----------
   G.starMap = function (spec, opts) {
     opts = opts || {};
-    const L = layout(spec), items = L.items;
+    const raw = !!spec.raw, L = raw ? { items: spec.pts.map(p => Object.assign({}, p)), lines: [], ecl: '' } : layout(spec), items = L.items;
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'smap-svg'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', spec.title || '');
-    let s = '';
+    let s = raw ? spec.raw.svg : '';
     if (L.ecl) s += `<path d="${L.ecl}" fill="none" stroke="#ffd28a" stroke-opacity=".5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
     L.lines.forEach(l => { s += `<polyline points="${l.map(p => f1(p.x) + ',' + f1(p.y)).join(' ')}" fill="none" stroke="#6f86c9" stroke-opacity=".75" stroke-width="1.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`; });
     svg.innerHTML = s;
@@ -80,6 +80,7 @@ window.G = window.G || {};
     items.forEach(p => {
       const g = document.createElementNS(NS, 'g'), c = (tag, a) => { const e = document.createElementNS(NS, tag); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); g.append(e); return e; };
       if (p.k === 'st') { p.glow = c('circle', { cx: p.x, cy: p.y, fill: p.col || '#dfe8ff', 'fill-opacity': '.13' }); p.dot = c('circle', { cx: p.x, cy: p.y, fill: p.col || '#fff' }); }
+      else if (p.k === 'sp') { p.glow = c('circle', { cx: p.x, cy: p.y, fill: '#7dd3fc', 'fill-opacity': '.2' }); p.dot = c('circle', { cx: p.x, cy: p.y, fill: '#7dd3fc', 'fill-opacity': '.92', stroke: '#fff', 'stroke-opacity': '.8' }); }
       else if (p.k === 'c') p.dot = c('circle', { cx: p.x, cy: p.y, fill: 'none', stroke: '#86c9ff', 'stroke-dasharray': '2 2' });
       else if (p.k === 'g') p.dot = c('ellipse', { cx: p.x, cy: p.y, fill: '#a893ff', 'fill-opacity': '.35', stroke: '#a893ff', transform: `rotate(-25 ${p.x} ${p.y})` });
       else if (p.k === 'n') p.dot = c('circle', { cx: p.x, cy: p.y, fill: '#ff8fb8', 'fill-opacity': '.3', stroke: '#ff8fb8', 'stroke-opacity': '.6' });
@@ -101,6 +102,7 @@ window.G = window.G || {};
       items.forEach(p => {
         const r = radius(p) * k;
         if (p.k === 'st') { p.glow.setAttribute('r', f1(r * 2.1 * 10) / 10); p.dot.setAttribute('r', f1(r * 10) / 10); }
+        else if (p.k === 'sp') { p.glow.setAttribute('r', f1(10 * k * 10) / 10); p.dot.setAttribute('r', f1(4.3 * k * 10) / 10); p.dot.setAttribute('stroke-width', f1(0.8 * k * 100) / 100); }
         else if (p.k === 'c' || p.k === 'n') { p.dot.setAttribute('r', 6.5 * k); p.dot.setAttribute('stroke-width', 1 * k); }
         else if (p.k === 'g') { p.dot.setAttribute('rx', 7.5 * k); p.dot.setAttribute('ry', 3.4 * k); p.dot.setAttribute('stroke-width', 1 * k); }
         else { p.dot.setAttribute('d', `M${p.x - 5 * k} ${p.y}H${p.x + 5 * k}M${p.x} ${p.y - 5 * k}V${p.y + 5 * k}`); p.dot.setAttribute('stroke-width', 1.3 * k); }
@@ -144,17 +146,18 @@ window.G = window.G || {};
 
     // información de la estrella o del objeto tocado
     const infoCard = h('div', { class: 'smap-card' }), info = h('div', { class: 'smap-info' }, infoCard);
-    const fichaId = p => { if (!G.catalogHas) return null; for (const id of [p.id, slug(p.n), slug(p.ne || ''), slug(p.n.replace(/\s*\(.*\)/, ''))]) if (id && G.catalogHas(id)) return id; return null; };
+    const fichaId = p => { if (!G.catalogHas || p.k === 'sp') return null; for (const id of [p.id, slug(p.n), slug(p.ne || ''), slug(p.n.replace(/\s*\(.*\)/, ''))]) if (id && G.catalogHas(id)) return id; return null; };
     function select(p, centre) {
       selected = p;
       if (!p) { info.style.height = '0px'; apply(); return; }
+      const isSp = p.k === 'sp';
       const bay = p.k === 'st' && p.b && p.b !== p.n ? ' · ' + p.b : '';
       const kind = { st: G.x('Estrella', 'Star'), c: G.x('Cúmulo', 'Cluster'), g: G.x('Galaxia', 'Galaxy'), n: G.x('Nebulosa', 'Nebula'), x: G.x('Punto de interés', 'Point of interest') }[p.k];
-      const sub = p.k === 'st' && p.mag != null ? G.x('Estrella · magnitud ' + fmtMag(p.mag), 'Star · magnitude ' + fmtMag(p.mag)) : kind;
+      const sub = isSp ? '' : p.k === 'st' && p.mag != null ? G.x('Estrella · magnitud ' + fmtMag(p.mag), 'Star · magnitude ' + fmtMag(p.mag)) : kind;
       const txt = (en() ? p.en : p.es) || (p.k === 'st' ? G.x('Estrella de ' + (spec.title || 'la constelación') + '.', 'A star in ' + (spec.titleEn || spec.title || 'the constellation') + '.') : '');
       const fid = fichaId(p);
-      infoCard.replaceChildren(h('b', null, nm(p) + bay), h('small', null, sub), txt ? h('span', null, txt) : null,
-        fid ? h('button', { class: 'chip', onclick: () => G.openEntry(fid) }, G.x('Ver ficha del catálogo', 'Open catalogue entry')) : null);
+      infoCard.replaceChildren(...[h('b', null, nm(p) + bay), sub ? h('small', null, sub) : null, txt ? h('span', null, txt) : null,
+        fid && !isSp ? h('button', { class: 'chip', onclick: () => G.openEntry(fid) }, G.x('Ver ficha del catálogo', 'Open catalogue entry')) : null].filter(Boolean));
       info.style.height = infoCard.offsetHeight + 12 + 'px';
       if (infoCard.animate && !reduced()) infoCard.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
       if (centre) fly({ x: p.x, y: p.y, s: Math.max(cam.s, 3) }, 650); else apply();
@@ -208,7 +211,7 @@ window.G = window.G || {};
       h('button', { type: 'button', 'aria-label': G.x('Acercar', 'Zoom in'), onclick: () => { const [x, y] = centerOf(); fly({ x: cam.x, y: cam.y, s: Math.min(MAXS, cam.s * 1.8) }, 350); hint.classList.add('gone'); } }, '+'),
       h('button', { type: 'button', 'aria-label': G.x('Alejar', 'Zoom out'), onclick: () => fly({ x: cam.x, y: cam.y, s: Math.max(1, cam.s / 1.8) }, 350) }, '−'),
       h('button', { type: 'button', 'aria-label': G.x('Ver todo', 'Show all'), onclick: reset }, '⤢'));
-    const hint = h('div', { class: 'smap-hint' }, G.x('Arrastra · pellizca · toca una estrella', 'Drag · pinch · tap a star'));
+    const hint = h('div', { class: 'smap-hint' }, raw ? G.x('Arrastra · pellizca · toca un punto', 'Drag · pinch · tap a dot') : G.x('Arrastra · pellizca · toca una estrella', 'Drag · pinch · tap a star'));
     box.append(ctl, hint);
     const root = h('div', { class: 'smap' }, box, info);
     new ResizeObserver(() => apply()).observe(box);

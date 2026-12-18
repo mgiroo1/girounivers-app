@@ -21,7 +21,7 @@ window.G = window.G || {};
     st: rows(['Eltanin', 'Rastaban', 'Grumium', 'ν Dra', 'Thuban', 'Altais', 'Aldhibah']).concat([
       N('Edasich', 15.415, 59.03, 3.29), N('θ Dra', 16.031, 58.565, 4.01), N('η Dra', 16.399, 61.514, 2.74), N('κ Dra', 12.558, 69.788, 3.87),
       N('Giausar', 11.523, 69.331, 3.84), N('ε Dra', 19.803, 70.268, 3.83), N('χ Dra', 18.351, 72.733, 3.57), N('ψ Dra', 17.896, 72.149, 4.58)]),
-    ln: [['Eltanin', 'Rastaban', 'ν Dra', 'Grumium', 'Eltanin'], ['Grumium', 'ψ Dra', 'χ Dra', 'ε Dra', 'Altais', 'Aldhibah', 'η Dra', 'θ Dra', 'Edasich', 'Thuban', 'κ Dra', 'Giausar']] };
+    ln: [['Eltanin', 'Rastaban', 'ν Dra', 'Grumium', 'Eltanin'], ['Grumium', 'Altais', 'ε Dra', 'χ Dra', 'ψ Dra', 'Aldhibah', 'η Dra', 'θ Dra', 'Edasich', 'Thuban', 'κ Dra', 'Giausar']] };
   X.centauro = { n: ['Centauro', 'Centaurus'], ab: 'Cen', ecl: false,
     st: rows(['Rigil Kent', 'Hadar', 'Menkent', 'Muhlifain', 'ε Cen', 'ζ Cen', 'η Cen']).concat([
       N('δ Cen', 12.139, -50.723, 2.6), N('σ Cen', 12.692, -50.23, 3.91), N('ρ Cen', 12.919, -52.37, 3.96), N('ι Cen', 13.343, -36.712, 2.75),
@@ -45,8 +45,8 @@ window.G = window.G || {};
     const p = Z.tauro.p; if (p && p[2] && !p[2][0].includes('Pléyades (M45), la línea')) { p[2][0] += ' En el mapa, una línea une la «V» de las Híades con las Pléyades (M45), que quedan a la altura del cuerno norte.'; p[2][1] += ' On the map, a line joins the Hyades “V” with the Pleiades (M45), up near the northern horn.'; }
   }
   if (Z.escorpio) {
-    add(Z.escorpio, [N('G Sco', 17.832, -37.04, 3.19)]);
-    Z.escorpio.ln = [['Graffias', 'Dschubba', 'π Sco'], ['Dschubba', 'σ Sco', 'Antares', 'τ Sco', 'Larawag', 'μ1 Sco', 'ζ2 Sco', 'η Sco', 'Sargas', 'ι1 Sco', 'Girtab'], ['Girtab', 'Lesath'], ['Girtab', 'Shaula'], ['Girtab', 'G Sco']];
+    // cabeza en tridente: Graffias, Dschubba y π Sco salen hacia Antares; la cola queda como estaba
+    Z.escorpio.ln = [['Graffias', 'Antares'], ['Dschubba', 'σ Sco', 'Antares'], ['π Sco', 'Antares'], ['Antares', 'τ Sco', 'Larawag', 'μ1 Sco', 'ζ2 Sco', 'η Sco', 'Sargas', 'ι1 Sco', 'Girtab', 'Shaula', 'Lesath']];
   }
   if (Z.piscis) {
     add(Z.piscis, [N('λ Psc', 23.700, 1.78, 4.5), N('κ Psc', 23.449, 1.256, 4.9), N('φ Psc', 1.229, 24.58, 4.65), N('υ Psc', 1.332, 27.26, 4.74), N('τ Psc', 1.194, 30.09, 4.51)]);

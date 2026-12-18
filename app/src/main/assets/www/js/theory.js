@@ -180,6 +180,8 @@ window.G = window.G || {};
   function figure(id) {
     if (G.THEORY_MAPS && G.THEORY_MAPS[id]) return G.THEORY_MAPS[id]();
     const f = (FIGS[id] || G.THEORY_FIGS[id])(), zoom = ZOOM[id] || ZOOM.default; let sel = -1;
+    // visor interactivo (zoom, arrastrar, nombres al acercar, puntos tocables sin números); el código de abajo queda de reserva
+    if (G.starMap) { try { return G.starMap({ title: id, raw: { svg: f.svg }, pts: f.spots.map(s => ({ k: 'sp', n: s[2], ne: s[4], es: s[3], en: s[5], x: s[0], y: s[1] })), lines: [] }); } catch (err) { try { console.warn('figura', err); } catch (_) { } } }
     const W0 = 320, H0 = 200, view = { x: 0, y: 0, w: W0, h: H0 }; let raf = 0;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 320 200'); svg.setAttribute('class', 'tfig-svg'); svg.setAttribute('role', 'img');
@@ -227,6 +229,8 @@ window.G = window.G || {};
     reset.addEventListener('click', () => choose(-1));
     return h('div', { class: 'tfig' }, svg, reset, wrap);
   }
+
+  G.theoryFigure = figure;
 
   // ---------- pantalla ----------
   function detail(t, redraw) {
