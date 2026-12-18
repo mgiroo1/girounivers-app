@@ -35,20 +35,31 @@ window.G = window.G || {};
 
   // ---------- proyección de AR/Dec a un lienzo de 320×200 ----------
   function layout(spec) {
-    const all = spec.pts.map(p => p.ra), wrap = Math.max(...all) - Math.min(...all) > 12;
-    const uw = r => (wrap && r > 12 ? r - 24 : r);
-    const items = spec.pts.map(p => Object.assign({}, p, { r0: uw(p.ra) }));
-    const ras = items.map(p => p.r0), decs = items.map(p => p.dec);
-    const rMin = Math.min(...ras), rMax = Math.max(...ras), dMin = Math.min(...decs), dMax = Math.max(...decs);
-    const cra = (rMin + rMax) / 2, cdec = (dMin + dMax) / 2, cs = Math.cos(cdec * Math.PI / 180);
-    const wDeg = Math.max(4, (rMax - rMin) * 15 * cs), hDeg = Math.max(4, dMax - dMin);
+    // proyección acimutal equidistante centrada en el grupo: no deforma cerca de los polos (Osa Menor, Cefeo, Draco…)
+    const R = Math.PI / 180;
+    const items = spec.pts.map(p => Object.assign({}, p));
+    let vx = 0, vy = 0, vz = 0;
+    items.forEach(p => { const a = p.ra * 15 * R, d = p.dec * R; vx += Math.cos(d) * Math.cos(a); vy += Math.cos(d) * Math.sin(a); vz += Math.sin(d); });
+    const vn = Math.hypot(vx, vy, vz) || 1, a0 = Math.atan2(vy, vx), d0 = Math.asin(vz / vn), s0 = Math.sin(d0), c0 = Math.cos(d0);
+    const pr = (raH, dec) => {
+      const a = raH * 15 * R - a0, d = dec * R, cc = s0 * Math.sin(d) + c0 * Math.cos(d) * Math.cos(a), c = Math.acos(Math.max(-1, Math.min(1, cc))), k = c < 1e-6 ? 1 : c / Math.sin(c);
+      return [k * Math.cos(d) * Math.sin(a) / R, k * (c0 * Math.sin(d) - s0 * Math.cos(d) * Math.cos(a)) / R, c];
+    };
+    items.forEach(p => { const q = pr(p.ra, p.dec); p.ex = q[0]; p.ny = q[1]; });
+    const xs = items.map(p => p.ex), ys = items.map(p => p.ny);
+    const xMin = Math.min(...xs), xMax = Math.max(...xs), yMin = Math.min(...ys), yMax = Math.max(...ys);
+    const mx = (xMin + xMax) / 2, my = (yMin + yMax) / 2, wDeg = Math.max(4, xMax - xMin), hDeg = Math.max(4, yMax - yMin);
     const k = Math.min((320 - 76) / wDeg, (200 - 62) / hDeg, 13);
-    const X = r => 160 - (r - cra) * 15 * cs * k, Y = d => 100 - (d - cdec) * k;
-    items.forEach(p => { p.x = X(p.r0); p.y = Y(p.dec); });
+    const X = e => 160 - (e - mx) * k, Y = n => 100 - (n - my) * k;
+    items.forEach(p => { p.x = X(p.ex); p.y = Y(p.ny); });
     const by = {}; items.forEach(p => { if (p.k === 'st') by[p.n] = p; });
     const lines = (spec.lines || []).map(l => l.map(n => by[n]).filter(Boolean));
-    let ecl = '';
-    if (spec.ecliptic) for (let r = cra - 9; r <= cra + 9; r += 0.1) { const a = r * 15 * Math.PI / 180, d = Math.atan(Math.tan(EPS) * Math.sin(a)) * 180 / Math.PI; ecl += (ecl ? 'L' : 'M') + f1(X(r)) + ' ' + f1(Y(d)); }
+    let ecl = '', pen = false;
+    if (spec.ecliptic) for (let l = 0; l < 360; l += 0.5) {
+      const lr = l * R, ra = Math.atan2(Math.cos(EPS) * Math.sin(lr), Math.cos(lr)) / R / 15, dec = Math.asin(Math.sin(EPS) * Math.sin(lr)) / R, q = pr((ra + 24) % 24, dec), px = X(q[0]), py = Y(q[1]);
+      if (q[2] > 1.9 || Math.abs(px - 160) > 420 || Math.abs(py - 100) > 320) { pen = false; continue; }
+      ecl += (pen ? 'L' : 'M') + f1(px) + ' ' + f1(py); pen = true;
+    }
     return { items, lines, ecl };
   }
   const radius = p => p.k === 'st' ? Math.max(1.5, 4.4 - 0.78 * (p.mag == null ? 4 : p.mag)) : 4.5;
