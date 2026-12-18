@@ -303,4 +303,4 @@ window.G = window.G || {};
 })(window.G);
 
 // carga del pulido visual v5.0
-["js/skymap.js", "js/zodiac.js", "js/polish.js"].forEach(f => { const s = document.createElement("script"); s.src = f; document.head.appendChild(s); });
+["js/skymap.js", "js/zodiac.js", "js/con-extra.js", "js/con-nuevas.js", "js/polish.js"].forEach(f => { const s = document.createElement("script"); s.src = f; document.head.appendChild(s); });

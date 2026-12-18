@@ -215,8 +215,14 @@ window.G = window.G || {};
   };
 
   // ---------- datos de una constelación para el mapa ----------
+  // datos propios (Z): signos del zodiaco (zodiac.js) y constelaciones extra (con-extra.js)
+  const enN = n => ({ 'Régulo': 'Regulus', 'Alcíone': 'Alcyone' }[n] || n.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  const zspec = z => ({ title: z.n[0], titleEn: z.n[1], ecliptic: z.ecl !== false, lines: z.ln,
+    pts: z.st.map(s => ({ k: 'st', n: s[0], ne: enN(s[0]), b: s[1], ra: s[2], dec: s[3], mag: s[4], es: s[5], en: s[6], col: s[7] }))
+      .concat((z.ex2 || []).map(x => ({ k: x[4], n: x[0], ne: x[1], ra: x[2], dec: x[3], es: x[5], en: x[6] }))) });
   G.conSpec = function (id, e) {
-    if (G.ZODIAC && G.ZODIAC[id] && G.zSpec) return G.zSpec(G.ZODIAC[id]);
+    if (G.CON_EXTRA && G.CON_EXTRA[id]) return zspec(G.CON_EXTRA[id]);
+    if (G.ZODIAC && G.ZODIAC[id]) return zspec(G.ZODIAC[id]);
     const cons = G.cons || [], nn = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const abbrOf = e && /(?:·|\()\s*([A-Z][A-Za-z]{2})\s*\)?\s*$/.exec(String(e.sub || ''));
     let c = cons.find(x => x.id === id) || (e && cons.find(x => nn(x.name) === nn(e.name))) || (abbrOf && cons.find(x => x.abbr === abbrOf[1]));
@@ -249,7 +255,7 @@ window.G = window.G || {};
   function decorateCard(el) {
     if (el.__ill !== undefined || !el.classList.contains('card')) return;
     const b = el.querySelector('.card-txt b'); if (!b) return;
-    const e = conByName(b.textContent); if (!e) { el.__ill = null; return; }
+    const e = conByName(b.textContent); if (!e) return; // sin ficha todavía: se reintenta en el siguiente escaneo
     el.__ill = e.id;
     const hasPhoto = el.classList.contains('has-cover');
     if (hasPhoto && e.cover !== '__ill') return;
@@ -277,6 +283,13 @@ window.G = window.G || {};
     else if (n.classList.contains('entry-head')) decorateEntry(n);
     if (n.querySelectorAll) { n.querySelectorAll('.card').forEach(decorateCard); n.querySelectorAll('.entry-head').forEach(decorateEntry); }
   }
-  const start = () => { new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { childList: true, subtree: true }); scan(document.body); };
+  const safeScan = n => { try { scan(n); } catch (err) { try { console.warn('skymap', err); } catch (_) { } } };
+  const start = () => {
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(safeScan))).observe(document.body, { childList: true, subtree: true });
+    safeScan(document.body);
+    // reintentos: las fichas pueden cargarse después de pintar las tarjetas
+    [600, 1500, 3500].forEach(t => setTimeout(() => safeScan(document.body), t));
+    document.addEventListener('click', () => setTimeout(() => safeScan(document.body), 350), true);
+  };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })(window.G);
