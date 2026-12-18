@@ -61,15 +61,17 @@ window.G = window.G || {};
   const R = Math.PI / 180, NOW = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 31557600000;
   let seq = 0;
   function star(row, abbr) {
-    const nm = row[0];
-    if (G.starByName[nm]) return G.starByName[nm];
-    const ra0 = row[2] * 15, dec0 = row[3];
+    const nm = row[0], ra0 = row[2] * 15, dec0 = row[3];
+    const dist = t => Math.hypot(((t.ra0 - ra0 + 540) % 360 - 180) * Math.cos(dec0 * R), t.dec0 - dec0);
+    // mismo nombre solo cuenta si es la misma estrella (p. ej. «Gienah» es ε Cyg y γ Crv)
+    const same = G.starByName[nm];
+    if (same && same.ra0 != null && dist(same) < 0.5) return same;
     let best = null, bd = 0.12;
     G.stars.forEach(s => { if (s.ra0 == null) return; const dr = (s.ra0 - ra0 + 540) % 360 - 180, d = Math.hypot(dr * Math.cos(dec0 * R), s.dec0 - dec0); if (d < bd) { bd = d; best = s; } });
     if (best) return best;
     const eq = G.astro.precess(ra0, dec0, NOW);
     const s = { id: 'cs-' + (abbr || 'x').toLowerCase() + '-' + (seq++), name: nm, ra: eq.ra, dec: eq.dec, ra0, dec0, mag: row[4], con: abbr || '', kind: 'star' };
-    G.stars.push(s); G.starByName[nm] = s; if (G.starById) G.starById[s.id] = s;
+    G.stars.push(s); if (!G.starByName[nm]) G.starByName[nm] = s; if (G.starById) G.starById[s.id] = s;
     return s;
   }
   function sync(id, spec) {
