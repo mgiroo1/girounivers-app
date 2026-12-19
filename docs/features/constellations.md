@@ -4,11 +4,8 @@
 
 <table>
 <tr>
-<td width="290" valign="top">
-
-<img src="../screenshots/constellations.jpeg" alt="Constellation cards" width="260">
-
-</td>
+<td width="22%" valign="top"><img src="../screenshots/constellations.jpeg" alt="Constellation cards" width="100%"></td>
+<td width="22%" valign="top"><img src="../screenshots/star-map.jpeg" alt="Zoomed star map with an information card" width="100%"></td>
 <td valign="top">
 
 Every constellation in the [catalogue](catalogue.md) has its own card with a description, information and mythology, and a star map you can explore.
@@ -24,5 +21,3 @@ Every constellation in the [catalogue](catalogue.md) has its own card with a des
 </td>
 </tr>
 </table>
-
-<img src="../screenshots/star-map.jpeg" alt="Zoomed star map with an information card" width="260">

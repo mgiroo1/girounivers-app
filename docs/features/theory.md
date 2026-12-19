@@ -4,11 +4,9 @@
 
 <table>
 <tr>
-<td width="290" valign="top">
-
-<img src="../screenshots/theory.jpeg" alt="Theory" width="260">
-
-</td>
+<td width="18%" valign="top"><img src="../screenshots/theory.jpeg" alt="Theory" width="100%"></td>
+<td width="18%" valign="top"><img src="../screenshots/theory-figure.jpeg" alt="Explorable black hole figure" width="100%"></td>
+<td width="18%" valign="top"><img src="../screenshots/zodiac.jpeg" alt="Zodiac sign with star map" width="100%"></td>
 <td valign="top">
 
 A small encyclopaedia built into the app, opened with the 📖 button in the catalogue. It explains what things in the universe are, with a short summary, a key fact and a curiosity for each topic.
@@ -25,5 +23,3 @@ A small encyclopaedia built into the app, opened with the 📖 button in the cat
 </td>
 </tr>
 </table>
-
-<img src="../screenshots/theory-figure.jpeg" alt="Explorable black hole figure" width="260"> <img src="../screenshots/zodiac.jpeg" alt="Zodiac sign with star map" width="260">
